@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rahzar Properties</title>
-<meta name="claude:search" content="Rahzar Properties is a premium Karachi real estate web app: browse curated apartment and villa projects, take a property match quiz by area, budget and purpose, compare projects side by side, plan installments and book a consultation. Deep teal and aqua corporate design with light and dark themes, a preloader and animated cards. A property advisory portal and developer sales partner site.">
+<meta name="claude:search" content="Rahzar Properties is a premium, photo-led Karachi real estate web app: browse curated apartment and villa projects, take a quiz that recommends the best area and projects for your budget, see yield charts, compare projects, plan installments and request a callback. Deep teal and aqua design with full-bleed photography, scroll animations and light and dark themes. A property advisory portal and developer sales partner site.">
 <meta name="description" content="Curated Karachi property with clear direction: matched to your budget, area and goals, with documented project reviews.">
 <meta name="theme-color" content="#0F4449">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="preload" as="image" href="assets/img/hero.jpg">
 <script>try{const t=localStorage.getItem('rz-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -77,6 +78,24 @@
 <a class="fab" id="fab" href="#consult" aria-label="Talk to an advisor">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>
 </a>
+<dialog id="pop" aria-labelledby="popH">
+  <div class="pop-in">
+    <div class="pop-img"><img src="assets/img/int-1.jpg" alt=""></div>
+    <div class="pop-body">
+      <button class="icon-btn pop-x" id="popX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="popH">Talk to a Rahzar advisor</h2><p id="popP" class="muted"></p>
+      <form id="popForm">
+        <div class="field"><label for="p-name">Full name</label><input id="p-name" autocomplete="name" required></div>
+        <div class="field"><label for="p-phone">Phone or WhatsApp</label><input id="p-phone" type="tel" autocomplete="tel" placeholder="+92 3xx xxxxxxx" required></div>
+        <div class="row"><div class="field"><label for="p-budget">Budget</label><select id="p-budget"><option>Not sure yet</option><option>Below 1 crore</option><option>1 to 2 crore</option><option>2 to 4 crore</option><option>4 to 8 crore</option><option>Above 8 crore</option></select></div>
+        <div class="field"><label for="p-project">Project</label><select id="p-project"></select></div></div>
+        <button class="btn" type="submit" style="width:100%">Request a callback</button>
+        <p class="small muted" style="margin:10px 0 0">Free advice. We never share your details.</p>
+      </form>
+      <div id="popDone"></div>
+    </div>
+  </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/data.js"></script>

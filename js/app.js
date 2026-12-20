@@ -41,6 +41,7 @@ const I = {
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
   chat: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
   doc: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3Z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', dots: '<circle cx="12" cy="12" r="1.5"/>'
 };
 const ic3 = n => `<span class="ic3-glyph">${ic(n, 2)}</span>`;
@@ -110,6 +111,8 @@ function heroArt() {
 
 /* Real photos: set image in data.js (e.g. "assets/img/crescent-bay-coral.webp") and it replaces the illustration. */
 const pic = (p, cls = "") => p.image ? `<img class="photo ${cls}" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : art(p);
+let hzone = "dha";
+const photo = (src, alt) => src ? `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : "";
 const heroMedia = () => { const m = D.media || {}; return m.heroVideo ? `<video autoplay muted loop playsinline poster="${esc(m.heroImage || "")}"><source src="${esc(m.heroVideo)}" type="video/mp4"></video><div class="hero-shade"></div>` : m.heroImage ? `<img src="${esc(m.heroImage)}" alt=""><div class="hero-shade"></div>` : heroArt(); };
 
 /* ---------- reusable bits ---------- */
@@ -138,72 +141,105 @@ const BUDGETS = [["1", "Up to 1 crore"], ["2", "Up to 2 crore"], ["4", "Up to 4 
 const V = {};
 
 V.home = () => {
-  const feat = ["crescent-bay-coral", "saima-one", "falaknaz-dynasty", "hmr-waterfront", "saima-arabian-villas", "bahria-heights"].map(proj);
-  const a = S.quiz.a;
+  const feat = ["crescent-bay-coral", "hmr-waterfront", "saima-one", "falaknaz-dynasty", "saima-arabian-villas"].map(proj);
+  const a = S.quiz.a, C = D.credibility;
+  const zstat = z => { const ps = D.projects.filter(p => p.zone === z.id); return { ps, from: Math.min(...ps.map(p => p.priceFrom)), y: (ps.reduce((s, p) => s + (p.yield[0] + p.yield[1]) / 2, 0) / ps.length) }; };
+  const zi = D.zones.findIndex(z => z.id === hzone); const Z = D.zones[zi < 0 ? 1 : zi], zs = zstat(Z);
   return `
-  <section class="hero"><div class="hero-art">${heroMedia()}</div>
-   <div class="wrap">
-    <div>
-      <h1>Find the right property in Karachi, with clear direction.</h1>
-      <p class="lead">Rahzar is your property decision partner. Tell us how you want to live or invest, and we match you with reviewed projects that fit your budget, with the trade-offs explained honestly.</p>
-      <div class="hero-cta"><a class="btn" href="#match">Find my property ${ic("arrow")}</a><a class="btn ghost" href="#properties">Explore projects</a></div>
-      <div class="hero-stats"><div><b>${D.projects.length}</b><span>curated projects</span></div><div><b>${D.builders.length}</b><span>leading builders</span></div><div><b>${D.zones.length}</b><span>Karachi corridors</span></div><div><b>8-point</b><span>Rahzar Review</span></div></div>
+  <section class="hero2">
+    <div class="hero-media">${(D.media.heroVideo ? `<video autoplay muted loop playsinline poster="${esc(D.media.heroImage)}"><source src="${esc(D.media.heroVideo)}" type="video/mp4"></video>` : D.media.heroImage ? `<img src="${esc(D.media.heroImage)}" alt="Modern residential towers at golden hour" fetchpriority="high">` : heroArt())}</div>
+    <div class="hero-shade"></div>
+    <svg class="dline" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 760 C 300 700, 420 540, 720 560 S 1180 420, 1640 180"/></svg>
+    <div class="wrap hero2-in">
+      <p class="kick">Rahzar Properties · Karachi</p>
+      <h1 class="h-xl">Karachi property,<br>with clear direction.</h1>
+      <p class="lead">Your property decision partner. We match you with reviewed projects in Clifton, DHA, the highway and central Karachi, at your budget, with every trade-off explained.</p>
+      <div class="hero-cta"><a class="btn" href="#match">Which area is right for me? ${ic("arrow")}</a><button class="btn glass" data-popup="price-list">Get the price list</button></div>
     </div>
-    <form class="finder" id="finder">
-      <h3>Quick match</h3><p>Four answers, three honest recommendations.</p>
-      <div class="grid2">
-        <div><label for="fPurpose">I'm buying</label><select id="fPurpose">${opts([["home", "A home for my family"], ["invest", "As an investment"], ["overseas", "From overseas"]], a.purpose, "Choose")}</select></div>
-        <div><label for="fZone">Where</label><select id="fZone">${opts([["open", "Open to suggestions"], ...D.zones.map(z => [z.id, z.name])], (a.zones || [])[0], "Choose")}</select></div>
-        <div><label for="fBudget">Budget</label><select id="fBudget">${opts([["0-1", "Below 1 crore"], ["1-2", "1 to 2 crore"], ["2-4", "2 to 4 crore"], ["4-8", "4 to 8 crore"], ["8-30", "Above 8 crore"]], a.budget, "Choose")}</select></div>
-        <div><label for="fType">Type</label><select id="fType">${opts([["apartment", "Apartment"], ["house", "House / villa"], ["any", "Either"]], a.type, "Choose")}</select></div>
-      </div>
-      <button class="btn" style="width:100%" type="submit">Show my matches ${ic("arrow")}</button>
+    <form class="qbar" id="finder" aria-label="Quick match">
+      <div><label for="fPurpose">I'm buying</label><select id="fPurpose">${opts([["home", "A family home"], ["invest", "An investment"], ["overseas", "From overseas"]], a.purpose, "Purpose")}</select></div>
+      <div><label for="fZone">Area</label><select id="fZone">${opts([["open", "Recommend one for me"], ...D.zones.map(z => [z.id, z.name])], (a.zones || [])[0], "Any area")}</select></div>
+      <div><label for="fBudget">Budget</label><select id="fBudget">${opts([["0-1", "Below 1 crore"], ["1-2", "1 to 2 crore"], ["2-4", "2 to 4 crore"], ["4-8", "4 to 8 crore"], ["8-30", "Above 8 crore"]], a.budget, "Any budget")}</select></div>
+      <div><label for="fType">Type</label><select id="fType">${opts([["apartment", "Apartment"], ["house", "House / villa"], ["any", "Either"]], a.type, "Any type")}</select></div>
+      <button class="btn" type="submit">Match me ${ic("arrow")}</button>
     </form>
-   </div></section>
+  </section>
 
-  <section class="band"><div class="wrap">
-    <div class="sec-head"><div><h2>Curated projects, not endless listings</h2><p class="lead">Every project goes through Rahzar Review before we recommend it. You see exactly what has been checked and what hasn't.</p></div><a class="btn ghost" href="#properties">View all ${D.projects.length} projects ${ic("arrow")}</a></div>
-    <div class="grid">${feat.map(card).join("")}</div>
-    <p style="margin-top:20px">${SAMPLE}</p>
+  <section class="statbar"><div class="wrap stats">
+    ${[[D.projects.length, "", "curated projects"], [D.builders.length, "", "leading developers"], [D.zones.length, "", "Karachi corridors"], [8, "-point", "Rahzar Review"], [2, " hr", "callback promise"]].map(([n, s, l]) => `<div><b><span class="count" data-to="${n}">${n}</span>${s}</b><span>${l}</span></div>`).join("")}
   </div></section>
 
-  <section class="band alt"><div class="wrap">
-    <div class="sec-head"><div><h2>Where do you want to live?</h2><p class="lead">Karachi is four very different markets. Pick a side of the city to see what fits.</p></div></div>
-    <div class="zones">${D.zones.map(z => { const n = D.projects.filter(p => p.zone === z.id).length; return `<a class="zone" href="#properties" data-zone="${z.id}"><h3>${esc(z.name)}</h3><p>${esc(z.areas)}</p><b>${n}</b><small>project${n === 1 ? "" : "s"} listed</small>${zoneIcon(z.id)}</a>`; }).join("")}</div>
-  </div></section>
+  <section class="marq" aria-label="Developers featured on Rahzar"><p class="wrap small muted">Projects listed from Karachi's leading developers</p>
+    <div class="marq-track">${[...D.builders, ...D.builders, ...D.builders].map(b => `<span class="wm"><i style="background:linear-gradient(135deg,hsl(${b.hue},55%,24%),hsl(${b.hue},45%,48%))">${esc(b.short[0])}</i>${esc(b.name)}</span>`).join("")}</div></section>
 
   <section class="band"><div class="wrap">
-    <div class="sec-head"><div><h2>Why buy through Rahzar</h2><p class="lead">You don't need 500 listings. You need three relevant options and a clear reason for each.</p></div></div>
-    <div class="pillars">
-      ${[["shield", "Rahzar Review", "An 8-point document and site check on every project, with dates, sources and open items shown publicly."],
-         ["compass", "Rahzar Match", "Recommendations from your purpose, budget, area and timing. If nothing fits, we say so."],
-         ["gift", "Rahzar Advantage", "Builder-approved discounts, payment flexibility and priority inventory, only where formally agreed."],
-         ["care", "Rahzar Care", "One dedicated contact from first call to possession: documents, installment reminders and progress updates."]]
-        .map(([i, h, p]) => `<div class="pillar"><div class="ic">${ic3(i)}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}
+    <div class="sec-head"><div><p class="kick dark">Curated, not endless</p><h2 class="h-lg">This week's shortlist</h2></div><a class="btn ghost" href="#properties">All ${D.projects.length} projects ${ic("arrow")}</a></div>
+    <div class="bento">${feat.map((p, i) => `<a class="bcell${i === 0 ? " big" : ""}" href="#project-${p.id}">${pic(p)}<span class="badge st-${p.status}">${STATUS[p.status]}</span><div class="bcap"><span class="small">${esc(builder(p.builder).name)} · ${esc(zone(p.zone).name)}</span><h3>${esc(p.name)}</h3><div class="bmeta"><b>${cr(p.priceFrom)}+</b><span>Yield ${p.yield[0]}–${p.yield[1]}%</span><span>${p.beds.join(", ")} bed</span></div></div></a>`).join("")}</div>
+    <p class="note">${SAMPLE} <span class="small muted">Photos are representative until developer renders are added.</span></p>
+  </div></section>
+
+  <section class="band deep areas"><div class="wrap">
+    <div class="sec-head"><div><p class="kick">Find your side of the city</p><h2 class="h-lg" style="color:#fff">Clifton, DHA, highway or the city centre?</h2></div></div>
+    <div class="ztabs" role="tablist">${D.zones.map(z => `<button role="tab" data-hz="${z.id}" class="${z.id === Z.id ? "on" : ""}" aria-selected="${z.id === Z.id}">${esc(z.name)}</button>`).join("")}</div>
+    <div class="zshow">
+      <div class="zphoto">${photo(Z.image, Z.name + " in Karachi")}</div>
+      <div class="zinfo">
+        <h3>${esc(Z.name)}</h3><p class="muted">${esc(Z.areas)}</p><p>${esc(Z.note)}</p>
+        <div class="kv"><div><span>Entry price from</span><b>${cr(zs.from)}</b></div><div><span>Avg est. yield</span><b>${zs.y.toFixed(1)}%</b></div><div><span>Projects listed</span><b>${zs.ps.length}</b></div></div>
+        <div class="zlist">${zs.ps.map(p => `<a href="#project-${p.id}">${esc(p.name)}<span>${cr(p.priceFrom)}+ ${ic("arrow")}</span></a>`).join("")}</div>
+        <a class="btn light" href="#properties" data-zone="${Z.id}">See ${esc(Z.name)} projects ${ic("arrow")}</a>
+      </div>
     </div>
   </div></section>
 
-  <section class="band deep"><div class="wrap split">
-    <div><h2 style="color:#fff">Trust you can check, not a "100% safe" badge</h2>
-      <p class="lead">Each project page shows which checks are complete, which are in progress, and what you should still verify with your own lawyer before paying anything.</p>
-      <ul class="why" style="margin:20px 0 28px"><li>Approvals matched against SBCA and authority records</li><li>Title and selling authority reviewed by a legal professional</li><li>Dated site visits and construction evidence</li><li>Payments only to the developer's verified account, never to Rahzar</li></ul>
-      <a class="btn light" href="#project-falaknaz-dynasty">See a sample review ${ic("arrow")}</a></div>
-    <div class="panel" style="background:#0E3438">${reviewList(proj("falaknaz-dynasty"))}</div>
-  </div></section>
-
-  <section class="band"><div class="wrap">
-    <div class="sec-head"><div><h2>How it works</h2></div></div>
-    <div class="steps">
-      ${[["Tell us your goal", "Take the 2-minute quiz or book a free call."], ["Get your shortlist", "Three suitable options with costs, pros and trade-offs."], ["Visit with an advisor", "Site visits in person, or a live video tour from abroad."], ["Book with confidence", "Document checklist, lawyer access and clear payment terms."], ["Rahzar Care", "Updates and support until you get the keys."]]
-        .map(([h, p]) => `<div class="step"><h3>${h}</h3><p>${p}</p></div>`).join("")}
-    </div>
+  <section class="band"><div class="wrap split">
+    <div><p class="kick dark">Rahzar Match</p><h2 class="h-lg">Not sure where to buy? The quiz works it out.</h2>
+      <p class="lead">Seven questions on purpose, budget, area, type, bedrooms, timing and priorities. Rahzar scores every corridor and every project for you, then shows the best area and your top three matches with the reasons and trade-offs.</p>
+      <div class="hero-cta"><a class="btn" href="#match">Start the 2-minute quiz ${ic("arrow")}</a></div></div>
+    <div class="qdemo panel"><span class="small muted">Example result</span><h3>Best area for you: DHA side</h3><div class="bars">${[["DHA side", 92], ["Clifton side", 78], ["Central city", 61], ["Highway side", 44]].map(([l, v]) => `<div class="bar"><span>${l}</span><i><em data-w="${v}" style="width:${v}%"></em></i><b>${v}%</b></div>`).join("")}</div><p class="small muted" style="margin:12px 0 0">For an investor with a 4 to 8 crore budget who wants rental income and a sea view.</p></div>
   </div></section>
 
   <section class="band alt"><div class="wrap">
-    <div class="sec-head"><div><h2>Builders we work with</h2><p class="lead">Each project is reviewed on its own. A builder being listed does not mean all of its projects are approved.</p></div><a class="btn ghost" href="#builders">All builders ${ic("arrow")}</a></div>
-    <div class="grid">${D.builders.slice(0, 3).map(bcard).join("")}</div>
+    <div class="sec-head"><div><p class="kick dark">Market pulse</p><h2 class="h-lg">Estimated rental yield by project</h2><p class="lead">Gross yield ranges across our shortlist, drawn live from the inventory. Higher isn't always better: check possession dates and risk too.</p></div>${SAMPLE}</div>
+    <div class="pulse">${D.projects.slice().sort((x, y) => y.yield[1] - x.yield[1]).map(p => `<a class="prow" href="#project-${p.id}"><span class="pn">${esc(p.name)}<small>${esc(zone(p.zone).name)}</small></span><span class="pr"><i style="left:${p.yield[0] / 9 * 100}%;width:${(p.yield[1] - p.yield[0]) / 9 * 100}%"></i></span><b>${p.yield[0]}–${p.yield[1]}%</b></a>`).join("")}
+      <div class="paxis"><span></span><span>0%</span><span>3%</span><span>6%</span><span>9%</span><span></span></div></div>
   </div></section>
-  ${cta()}`;
+
+  <section class="band"><div class="wrap"><div class="sec-head"><div><p class="kick dark">Inside the homes</p><h2 class="h-lg">The way you'll live</h2></div><div class="gnav"><button class="icon-btn" data-gal="-1" aria-label="Previous photos">${ic("arrow")}</button><button class="icon-btn" data-gal="1" aria-label="Next photos">${ic("arrow")}</button></div></div></div>
+    <div class="gallery" id="gal" tabindex="0" aria-label="Photo gallery">${D.gallery.map(g => `<figure>${photo(g.src, g.cap)}<figcaption>${esc(g.cap)}</figcaption></figure>`).join("")}</div>
+    <p class="wrap small muted" style="margin-top:12px">Representative photos.</p></section>
+
+  <section class="band alt"><div class="wrap">
+    <div class="sec-head"><div><p class="kick dark">Why Rahzar</p><h2 class="h-lg">Four promises, each a real service</h2></div></div>
+    <div class="pillars">${[["shield", "Rahzar Review", "An 8-point document and site check on every project, with dates, sources and open items shown publicly."], ["compass", "Rahzar Match", "Recommendations from your purpose, budget, area and timing. If nothing fits, we say so."], ["gift", "Rahzar Advantage", "Builder-approved discounts, payment flexibility and priority inventory, only where formally agreed."], ["care", "Rahzar Care", "One dedicated contact from first call to possession: documents, reminders and progress updates."]].map(([i, h, p]) => `<div class="pillar"><div class="ic">${ic3(i)}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
+  </div></section>
+
+  <section class="band deep"><div class="wrap">
+    <div class="sec-head"><div><p class="kick">Credibility</p><h2 class="h-lg" style="color:#fff">Built on accountability</h2></div></div>
+    <div class="cred">
+      <div class="credmain"><span class="small" style="color:#8FB3AF">Backed by</span><b>${esc(C.backedBy.name)}</b><p>${esc(C.backedBy.line)}</p>
+        <ul class="why">${["Commission disclosed to every buyer", "Payments only to verified developer accounts", "Same comparison criteria for every project", "Complaints logged, resolved and reviewed"].map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div class="awards">${C.awards.map(w => `<div class="award${w.placeholder ? " ph" : ""}">${ic3("star")}<b>${esc(w.title)}</b><span>${esc(w.by)}</span>${w.placeholder ? `<em>Placeholder</em>` : ""}</div>`).join("")}</div>
+    </div>
+    <div class="plogos">${C.partners.map(p => `<div class="plogo${p.placeholder ? " ph" : ""}">${esc(p.name)}${p.placeholder ? "<em>Placeholder</em>" : ""}</div>`).join("")}</div>
+  </div></section>
+
+  <section class="band"><div class="wrap split">
+    <div class="ophoto">${photo("assets/img/int-1.jpg", "Sea-view apartment interior")}</div>
+    <div><p class="kick dark">Overseas Pakistanis</p><h2 class="h-lg">Buy in Karachi without flying home</h2><p class="lead">Live video tours of the actual unit, document and POA guidance, payments straight to the verified developer account, and monthly progress updates until you get the keys.</p>
+      <div class="hero-cta"><a class="btn" href="#overseas">The overseas journey ${ic("arrow")}</a><button class="btn ghost" data-popup="overseas">Book a call in my time zone</button></div></div>
+  </div></section>
+
+  <section class="band alt"><div class="wrap split" style="align-items:start">
+    <div><p class="kick dark">Questions</p><h2 class="h-lg">Straight answers</h2><p class="lead">How Rahzar works, how we earn, and what we will never promise.</p></div>
+    <div class="faq">${D.faq.map(([q, an]) => `<details><summary>${esc(q)}${ic("plus", 2)}</summary><p>${esc(an)}</p></details>`).join("")}</div>
+  </div></section>
+
+  <section class="band"><div class="wrap"><div class="signup">
+    <div><h2 class="h-lg" style="color:#fff">New launches and price lists, first.</h2><p>Join the Rahzar list for early access to new Karachi projects, launch prices and payment plans. One message a week at most.</p></div>
+    <form id="signup" class="sform"><div><label for="s-name">Name</label><input id="s-name" autocomplete="name" required></div><div><label for="s-contact">WhatsApp or email</label><input id="s-contact" required></div>
+      <div><label for="s-zone">Interested in</label><select id="s-zone">${opts(D.zones.map(z => [z.id, z.name]), "", "All Karachi")}</select></div><button class="btn light" type="submit">Join the list ${ic("arrow")}</button><div id="sdone" class="sdone"></div></form>
+  </div></div></section>`;
 };
 
 function zoneIcon(id) {
@@ -285,6 +321,7 @@ V.project = id => {
         <p class="muted small" style="margin:6px 0 16px">${p.down}% down payment, then ${p.months} monthly installments</p>
         <div style="display:grid;gap:10px">
           <a class="btn" href="#consult" data-for="${p.id}">Book a site visit ${ic("arrow")}</a>
+          <button class="btn ghost" data-popup="price-list" data-pid="${p.id}">Get the price list</button>
           <a class="btn ghost" href="${wa(`Assalam o Alaikum, I'm interested in ${p.name} (${p.location}). Please share details.`)}" target="_blank" rel="noopener">${ic("chat")} Ask on WhatsApp</a>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <button class="btn ghost sm${inC ? " on" : ""}" data-cmp="${p.id}">${ic(inC ? "check" : "plus")} ${inC ? "Comparing" : "Compare"}</button>
@@ -303,12 +340,17 @@ function ptabBody(p) {
   if (ptab === "payment") {
     const price = p.priceFrom * 1e7, down = price * p.down / 100, inst = (price - down) / p.months, rent = price * ((p.yield[0] + p.yield[1]) / 2) / 100 / 12;
     return `<div class="kv"><div><span>Down payment (${p.down}%)</span><b>${pkr(down)}</b></div><div><span>Monthly installment</span><b>${pkr(inst)}</b></div><div><span>Est. monthly rent</span><b>${pkr(rent)}</b></div></div>
+    <h3>Illustrative 10-year scenario on the entry unit</h3>
+    <div class="ychart" data-p="${p.id}"><svg class="yc" role="img" aria-label="Value plus rent over ten years under three scenarios"></svg></div>
+    <p class="muted small">Value plus cumulative rent, assuming yearly price growth of 4%, 7% or 10% and the yields below. A scenario to compare projects, not a forecast.</p>
     <h3>Yield scenarios on the entry unit</h3><div class="bars">${[["Cautious", p.yield[0] - 1], ["Expected", (p.yield[0] + p.yield[1]) / 2], ["Strong", p.yield[1]]].map(([l, y]) => `<div class="bar"><span>${l}</span><i><em style="width:${y / 9 * 100}%"></em></i><b>${y.toFixed(1)}%</b></div>`).join("")}</div>
     <p class="muted small" style="margin-top:14px">Gross yield before maintenance, vacancy and tax. These are scenarios, not guaranteed returns.</p>
     <a class="btn ghost" href="#planner" data-plan="${p.id}">Plan this in the budget planner ${ic("arrow")}</a>`;
   }
   if (ptab === "location") return `<h3>${esc(z.name)}</h3><p class="muted">${esc(z.areas)}</p><p>${esc(z.note)}</p><p class="muted small">Ask your advisor for commute times to your office or school, and a visit at the time of day you'd normally travel.</p>`;
   return `<h3>About this project</h3><p>${esc(p.name)} by ${esc(builder(p.builder).name)} offers ${p.beds.join(", ")}-bedroom ${p.type === "house" ? "homes" : "apartments"} in ${esc(p.location)}, from ${p.sizeFrom.toLocaleString()} to ${p.sizeTo.toLocaleString()} sq ft.</p>
+    <div class="pgal">${[pic(p), ...D.gallery.slice(0, 4).map(g => photo(g.src, g.cap))].map((h, i) => `<div class="${i === 0 ? "g0" : ""}">${h}</div>`).join("")}</div>
+    <p class="small muted">Representative photos until the developer's official renders are added.</p>
     <h3 style="margin-top:24px">Amenities</h3><ul class="amen">${p.amenities.map(a => `<li>${ic("check", 2.2)}${esc(a)}</li>`).join("")}</ul>`;
 }
 
@@ -344,6 +386,15 @@ function scoreP(p, a) {
   const verify = D.reviewItems.filter(it => p.review[it.key] !== "done").map(it => it.label);
   return { p, pct: Math.max(5, Math.min(98, Math.round(s))), why: [...new Set(why)].slice(0, 4), minus: [...minus, ...p.tradeoffs].slice(0, 2), verify };
 }
+function zoneRank(a) {
+  return D.zones.map(z => {
+    const ps = D.projects.filter(p => p.zone === z.id).map(p => scoreP(p, { ...a, zones: [z.id] })).filter(Boolean);
+    const best = ps.length ? Math.max(...ps.map(m => m.pct)) : 0, avg = ps.length ? ps.reduce((t, m) => t + m.pct, 0) / ps.length : 0;
+    let pct = Math.round(best * .7 + avg * .3); if ((a.zones || []).includes(z.id)) pct = Math.min(99, pct + 6);
+    const top = ps.sort((x, y) => y.pct - x.pct)[0];
+    return { z, pct: Math.max(4, pct), why: top ? `${z.name} has ${ps.length} project${ps.length > 1 ? "s" : ""} that fit, led by ${top.p.name}. ${z.note}` : `Nothing in ${z.name} fits these answers yet.` };
+  }).sort((x, y) => y.pct - x.pct);
+}
 const matches = a => D.projects.map(p => scoreP(p, a)).filter(Boolean).sort((x, y) => y.pct - x.pct).slice(0, 3);
 V.match = () => `<section class="band"><div class="wrap">
   <div class="sec-head"><div><h1 style="font-size:clamp(32px,4vw,46px)">Find my property</h1><p class="lead">Answer seven quick questions. Your top three matches update as you go, each with the reasons, the trade-offs and what still needs checking.</p></div></div>
@@ -359,8 +410,8 @@ function drawQuiz() {
     box.innerHTML = `${prog}<div class="qstep">Question ${st + 1} of ${Q.length}</div><h2 style="font-size:clamp(24px,2.6vw,32px)">${q.t}</h2>${q.s ? `<p class="muted" style="margin:0">${q.s}</p>` : ""}
     <div class="opts">${q.o.map(([val, t, sub]) => { const on = q.multi ? (v || []).includes(val) : v === val; return `<button class="opt${on ? " on" : ""}" data-q="${q.k}" data-v="${val}" aria-pressed="${on}"><span class="ck">${on ? ic("check", 3) : ""}</span><span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`; }).join("")}</div>
     <div class="qnav"><button class="btn ghost" id="qBack" ${st ? "" : "disabled style=\"opacity:.4\""}>Back</button><button class="btn" id="qNext">${st === Q.length - 1 ? "See my matches" : q.multi ? "Next" : "Skip"} ${ic("arrow")}</button></div>`; }
-  const res = matches(a), answered = Object.keys(a).length;
-  $("#qres").innerHTML = `<div class="sec-head" style="margin-bottom:14px"><h3 style="margin:0">${answered ? "Your top matches" : "Popular right now"}</h3><span class="muted small">${answered} of ${Q.length} answered</span></div>
+  const res = matches(a), answered = Object.keys(a).length, zr = zoneRank(a);
+  $("#qres").innerHTML = `${answered ? `<div class="panel zrec"><span class="small muted">Calculated from your answers</span><h3 style="margin:2px 0 12px">Best area for you: ${esc(zr[0].z.name)}</h3><div class="bars">${zr.map(r => `<div class="bar"><span>${esc(r.z.name)}</span><i><em style="width:${r.pct}%"></em></i><b>${r.pct}%</b></div>`).join("")}</div><p class="small muted" style="margin:12px 0 0">${esc(zr[0].why)}</p></div>` : ""}<div class="sec-head" style="margin-bottom:14px"><h3 style="margin:0">${answered ? "Your top matches" : "Popular right now"}</h3><span class="muted small">${answered} of ${Q.length} answered</span></div>
   ${res.length ? res.map(m => `<a class="result" href="#project-${m.p.id}"><div class="pimg">${pic(m.p)}</div><div><span class="muted small">${esc(builder(m.p.builder).name)} · ${esc(zone(m.p.zone).name)}</span><h3 style="margin:2px 0">${esc(m.p.name)}</h3>
     <div class="score"><i><em style="width:${m.pct}%"></em></i><b>${m.pct}% match</b></div>
     <ul class="why">${m.why.map(w => `<li>${esc(w)}</li>`).join("")}${m.minus.map(w => `<li class="minus">${esc(w)}</li>`).join("")}${m.verify.length ? `<li class="check">Still to verify: ${esc(m.verify.slice(0, 3).join(", "))}${m.verify.length > 3 ? "…" : ""}</li>` : ""}</ul></div></a>`).join("")
@@ -472,6 +523,37 @@ V.consult = () => { const c = S.consult, sel = consultFor || c.project || "";
 
 V.notfound = () => `<section class="band"><div class="wrap"><h1>Page not found</h1><p class="lead">That page has moved or doesn't exist.</p><a class="btn" href="#home">Back to home ${ic("arrow")}</a></div></section>`;
 
+/* ---------- live yield chart (SVG, drawn at its width) ---------- */
+function drawYield() {
+  for (const box of $$(".ychart")) {
+    const p = proj(box.dataset.p), svg = $("svg", box), W = svg.clientWidth || 600, H = 280, L = 56, B = 34, T = 16, R = 92;
+    const price = p.priceFrom, mid = (p.yield[0] + p.yield[1]) / 200;
+    const sc = [["Cautious", .04, p.yield[0] / 100 - .01, "#E0A33C"], ["Expected", .07, mid, "#2E9C97"], ["Strong", .10, p.yield[1] / 100, "#0B5D63"]];
+    const ser = sc.map(([n, g, y, c]) => { let v = [], rent = 0; for (let t = 0; t <= 10; t++) { const val = price * (1 + g) ** t; v.push(val + rent); rent += val * y; } return { n, c, v }; });
+    const max = Math.max(...ser.flatMap(x => x.v)) * 1.05, X = t => L + t / 10 * (W - L - R), Y = v => T + (1 - v / max) * (H - T - B);
+    let g = ""; for (let i = 0; i <= 4; i++) { const v = max * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v >= 1 ? v.toFixed(0) + " Cr" : ""}</text>`; }
+    for (let t = 0; t <= 10; t += 2) g += `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">Yr ${t}</text>`;
+    const lines = ser.map(x => `<path class="yl" pathLength="1" d="${x.v.map((v, t) => (t ? "L" : "M") + X(t).toFixed(1) + " " + Y(v).toFixed(1)).join("")}" stroke="${x.c}"/><circle class="ydot" cx="${X(10)}" cy="${Y(x.v[10])}" r="5" fill="${x.c}"/><text x="${X(10) + 10}" y="${Y(x.v[10]) + 4}" class="ylab" fill="${x.c}">${x.n} ${x.v[10].toFixed(1)} Cr</text>`).join("");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px"; svg.innerHTML = g + lines;
+  }
+}
+const yro = new ResizeObserver(() => drawYield());
+
+/* ---------- count-up stats ---------- */
+const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; cio.unobserve(e.target); const el = e.target, to = +el.dataset.to, t0 = performance.now();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }), { threshold: .6 });
+
+/* ---------- popup lead form ---------- */
+const POP = { "price-list": ["Get the latest price list", "Tell us where to send it. An advisor will share current prices and payment plans on WhatsApp."], overseas: ["Book a call in your time zone", "We'll arrange a call and a live video tour at a time that suits you abroad."], default: ["Talk to a Rahzar advisor", "Free, no-obligation advice. We call back within two working hours."] };
+function openPop(kind = "default", pid = "") {
+  const [h, p] = POP[kind] || POP.default, m = $("#pop");
+  $("#popH").textContent = h; $("#popP").textContent = p; $("#popDone").innerHTML = ""; $("#popForm").hidden = false;
+  $("#p-project").innerHTML = opts(D.projects.map(x => [x.id, x.name]), pid, "Any project");
+  m.dataset.kind = kind; m.showModal ? m.showModal() : m.setAttribute("open", ""); $("#p-name").focus();
+  try { localStorage.setItem("rz-pop", Date.now()); } catch (e) {}
+}
+function autoPop() { try { const t = +localStorage.getItem("rz-pop") || 0; if (Date.now() - t < 3 * 864e5) return; } catch (e) {} setTimeout(() => { if (!$("#pop").open && current !== "consult") openPop("default"); }, 18000); }
+
 /* ---------- router ---------- */
 let current = "";
 function route() {
@@ -484,7 +566,7 @@ function route() {
   const same = current === h; current = h;
   app.innerHTML = html;
   if (!same) { app.style.animation = "none"; app.offsetHeight; app.style.animation = ""; window.scrollTo({ top: 0, behavior: "instant" }); }
-  drawList(); drawQuiz(); drawPlanner();
+  drawList(); drawQuiz(); drawPlanner(); $$(".ychart svg").forEach(x => yro.observe(x)); drawYield(); $$(".count").forEach(x => cio.observe(x));
   const base = h.split("-")[0];
   $$(".links a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + h || (base === "project" && a.getAttribute("href") === "#properties") || (base === "builder" && a.getAttribute("href") === "#builders")));
   $("#links").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
@@ -496,13 +578,17 @@ const updCmp = () => $("#cmpBtn").dataset.n = S.cmp.length;
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-fav],[data-cmp],[data-zone],[data-tab],[data-q],[data-st],[data-go],[data-for],[data-interest],[data-plan],#qNext,#qBack,#qReset,#clearF,#cmpDemo,#menuBtn,#themeBtn");
+  const t = e.target.closest("[data-hz],[data-gal],[data-popup],#popX,[data-fav],[data-cmp],[data-zone],[data-tab],[data-q],[data-st],[data-go],[data-for],[data-interest],[data-plan],#qNext,#qBack,#qReset,#clearF,#cmpDemo,#menuBtn,#themeBtn");
   if (!t) return;
   const d = t.dataset;
+  if (d.hz) { hzone = d.hz; rerender(); return; }
+  if (d.gal) { const g = $("#gal"); g.scrollBy({ left: +d.gal * g.clientWidth * .8, behavior: "smooth" }); return; }
+  if (d.popup !== undefined) { e.preventDefault(); openPop(d.popup, d.pid || ""); return; }
+  if (t.id === "popX") { $("#pop").close ? $("#pop").close() : $("#pop").removeAttribute("open"); return; }
   if (d.fav) { e.preventDefault(); e.stopPropagation(); const i = S.fav.indexOf(d.fav); i < 0 ? S.fav.push(d.fav) : S.fav.splice(i, 1); save(); toast(i < 0 ? "Saved to your shortlist" : "Removed from shortlist"); rerender(); return; }
   if (d.cmp) { e.preventDefault(); e.stopPropagation(); const i = S.cmp.indexOf(d.cmp); if (i < 0) { if (S.cmp.length >= 3) { toast("You can compare up to 3 projects"); return; } S.cmp.push(d.cmp); toast("Added to compare"); } else { S.cmp.splice(i, 1); toast("Removed from compare"); } save(); updCmp(); rerender(); return; }
   if (d.zone) { S.filters = { ...DEF.filters, zone: d.zone }; save(); return; }
-  if (d.tab) { ptab = d.tab; $$(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === ptab); b.setAttribute("aria-selected", b.dataset.tab === ptab); }); $("#tabBody").innerHTML = ptabBody(proj(current.slice(8))); return; }
+  if (d.tab) { ptab = d.tab; $$(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === ptab); b.setAttribute("aria-selected", b.dataset.tab === ptab); }); $("#tabBody").innerHTML = ptabBody(proj(current.slice(8))); $$(".ychart svg").forEach(x => yro.observe(x)); drawYield(); return; }
   if (d.q) { const q = Q.find(x => x.k === d.q), a = S.quiz.a;
     if (q.multi) { let v = a[q.k] || []; if (d.v === "open") v = v.includes("open") ? [] : ["open"]; else { v = v.filter(x => x !== "open"); v = v.includes(d.v) ? v.filter(x => x !== d.v) : (q.k === "prio" && v.length >= 3 ? v : [...v, d.v]); } a[q.k] = v; if (!v.length) delete a[q.k]; }
     else { a[q.k] = d.v; S.quiz.step++; }
@@ -539,6 +625,19 @@ document.addEventListener("submit", e => {
     if (v("#fPurpose")) a.purpose = v("#fPurpose"); if (v("#fZone")) a.zones = [v("#fZone")]; if (v("#fBudget")) a.budget = v("#fBudget"); if (v("#fType")) a.type = v("#fType");
     S.quiz = { step: 4, a: { ...S.quiz.a, ...a } }; save(); location.hash = "match";
   }
+  if (e.target.id === "signup") {
+    const n = $("#s-name").value.trim(), c = $("#s-contact").value.trim();
+    if (!n || c.length < 6) { toast("Please add your name and WhatsApp or email"); return; }
+    try { const l = JSON.parse(localStorage.getItem("rz-signups") || "[]"); l.push({ n, c, z: $("#s-zone").value, at: new Date().toString() }); localStorage.setItem("rz-signups", JSON.stringify(l)); } catch (er) {}
+    $("#sdone").innerHTML = `<a class="btn" href="${wa(`Assalam o Alaikum, I'm ${n}. Please add me to the Rahzar new launches list. Contact: ${c}. Area: ${$("#s-zone").selectedOptions[0].text}.`)}" target="_blank" rel="noopener">${ic("chat")} Confirm on WhatsApp</a>`;
+  }
+  if (e.target.id === "popForm") {
+    const n = $("#p-name").value.trim(), ph = $("#p-phone").value.trim();
+    if (!n || ph.replace(/\D/g, "").length < 10) { toast("Please add your name and a valid phone number"); return; }
+    const pr = proj($("#p-project").value), k = $("#pop").dataset.kind;
+    const msg = `Assalam o Alaikum, I'm ${n}. ${(POP[k] || POP.default)[0]}.${pr ? ` Project: ${pr.name}.` : ""} Budget: ${$("#p-budget").selectedOptions[0].text}. Phone: ${ph}`;
+    e.target.hidden = true; $("#popDone").innerHTML = `<h3>Almost done</h3><p class="muted">Send this to our advisors on WhatsApp so it reaches them right away.</p><a class="btn" style="width:100%" href="${wa(msg)}" target="_blank" rel="noopener">${ic("chat")} Send on WhatsApp</a>`;
+  }
   if (e.target.id === "cform") {
     const n = $("#c-name"), ph = $("#c-phone");
     if (!n.value.trim() || ph.value.replace(/\D/g, "").length < 10) { toast("Please add your name and a valid phone number"); (!n.value.trim() ? n : ph).focus(); return; }
@@ -568,7 +667,7 @@ function start(d) {
   setTheme(document.documentElement.dataset.theme || "");
   $("#yr").textContent = new Date().getFullYear();
   $("#footContact").textContent = [D.contact.phone, D.contact.email, D.contact.office].filter(Boolean).join(" · ");
-  updCmp(); route();
+  updCmp(); route(); autoPop();
   addEventListener("hashchange", route);
   window.claude?.hot?.snapshot?.(() => S);
   const bar = $("#ldbar"), t0 = performance.now(), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;

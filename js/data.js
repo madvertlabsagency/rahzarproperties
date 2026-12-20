@@ -21,15 +21,52 @@ window.RAHZAR = {
      Empty values fall back to the built-in illustrations.
      Each project also accepts image: "assets/img/<project-id>.webp". */
   media: {
-    heroImage: "",   // e.g. "assets/img/hero-karachi.webp" (2400x1350)
+    heroImage: "assets/img/hero.jpg",   // 2400x1350, also the video poster
     heroVideo: ""    // e.g. "assets/video/hero.mp4" (muted loop, 10-20 s, under 8 MB)
   },
 
+  /* Interior and lifestyle photos for galleries (representative, free-licence stock). */
+  gallery: [
+    { src: "assets/img/int-1.jpg", cap: "Sea-view living" },
+    { src: "assets/img/int-2.jpg", cap: "Open kitchens" },
+    { src: "assets/img/int-3.jpg", cap: "Quiet bedrooms" },
+    { src: "assets/img/int-4.jpg", cap: "Family lounges" },
+    { src: "assets/img/int-5.jpg", cap: "Villa exteriors" },
+    { src: "assets/img/int-6.jpg", cap: "Resort amenities" }
+  ],
+
+  /* Credibility. Entries with placeholder: true show a small "placeholder" tag:
+     replace them with real awards, press and partners before launch. Never list
+     a partner or award you can't prove. */
+  credibility: {
+    backedBy: { name: "MADVERT LABS", line: "Performance marketing, creative and CRM partner behind Rahzar's campaigns" },
+    awards: [
+      { title: "Add your award", by: "Awarding body, year", placeholder: true },
+      { title: "Add a press mention", by: "Publication, date", placeholder: true },
+      { title: "Add a certification", by: "e.g. FBR DNFBP registration", placeholder: true }
+    ],
+    partners: [
+      { name: "Partner bank", placeholder: true },
+      { name: "Legal partner", placeholder: true },
+      { name: "Media partner", placeholder: true },
+      { name: "Developer partner", placeholder: true }
+    ]
+  },
+
+  faq: [
+    ["Is Rahzar's advice free?", "Yes. Your first consultation and shortlist are free. Developers pay Rahzar a commission when a sale completes, and we tell you that upfront."],
+    ["Do you only show projects you get paid for?", "We apply the same comparison criteria to every project, and if nothing suitable is available we say so rather than push unsuitable inventory."],
+    ["Do I pay money to Rahzar?", "No. Payments go only to the developer's verified account through a documented process. Rahzar never holds buyer funds."],
+    ["What does Rahzar Review actually check?", "Eight areas: developer identity, title and selling authority, approvals, approved scope, construction progress, delivery history, financial terms and open risks. Each check shows its date and status."],
+    ["Can I buy from abroad?", "Yes. You get a dedicated advisor, live video tours, document and POA guidance, and progress updates until possession."],
+    ["Are the yields guaranteed?", "No. Yields are scenarios based on current rents and prices. Rahzar never promises guaranteed returns."]
+  ],
+
   zones: [
-    { id: "clifton", name: "Clifton side", areas: "Clifton, Seaview, Boat Basin", note: "Sea-facing towers, established schools and dining, highest price per sq ft." },
-    { id: "dha", name: "DHA side", areas: "DHA phases incl. Phase 8 waterfront", note: "Gated community feel, new waterfront high-rises, strong rental demand from corporates." },
-    { id: "highway", name: "Highway side", areas: "Superhighway, Scheme 33, Northern Bypass", note: "Larger homes for the budget, gated townships, longer commute to the city core." },
-    { id: "city", name: "Central city", areas: "Shahrah-e-Faisal, Gulshan, Jauhar, Malir", note: "Close to offices, airport and universities, good value apartments." }
+    { id: "clifton", image: "assets/img/z-clifton.jpg", name: "Clifton side", areas: "Clifton, Seaview, Boat Basin", note: "Sea-facing towers, established schools and dining, highest price per sq ft." },
+    { id: "dha", image: "assets/img/z-dha.jpg", name: "DHA side", areas: "DHA phases incl. Phase 8 waterfront", note: "Gated community feel, new waterfront high-rises, strong rental demand from corporates." },
+    { id: "highway", image: "assets/img/z-highway.jpg", name: "Highway side", areas: "Superhighway, Scheme 33, Northern Bypass", note: "Larger homes for the budget, gated townships, longer commute to the city core." },
+    { id: "city", image: "assets/img/z-city.jpg", name: "Central city", areas: "Shahrah-e-Faisal, Gulshan, Jauhar, Malir", note: "Close to offices, airport and universities, good value apartments." }
   ],
 
   builders: [
@@ -47,7 +84,7 @@ window.RAHZAR = {
     {
       id: "crescent-bay-coral", name: "Coral Towers, Crescent Bay", builder: "emaar", zone: "dha", location: "DHA Phase 8, Karachi",
       type: "apartment", status: "ready", possession: 2025, priceFrom: 7.5, priceTo: 18, sizeFrom: 1650, sizeTo: 3400, beds: [2, 3, 4],
-      yield: [4.5, 6], down: 30, months: 24, hue: 192,
+      yield: [4.5, 6], down: 30, months: 24, hue: 192, image: "assets/img/p-crescent-bay-coral.jpg",
       tags: ["Sea view", "Gated", "Ready to move"], amenities: ["Beachfront promenade", "Gym and pool", "24/7 security", "Retail podium", "Covered parking"],
       highlights: ["Ready units you can visit today", "Strong expat and corporate rental pool", "International-standard management"],
       tradeoffs: ["Highest entry price in this list", "Maintenance charges above city average"],
@@ -57,7 +94,7 @@ window.RAHZAR = {
     {
       id: "crescent-bay-reef", name: "Reef Towers, Crescent Bay", builder: "emaar", zone: "dha", location: "DHA Phase 8, Karachi",
       type: "apartment", status: "near", possession: 2027, priceFrom: 6.8, priceTo: 15, sizeFrom: 1500, sizeTo: 3100, beds: [1, 2, 3],
-      yield: [5, 6.5], down: 20, months: 36, hue: 186,
+      yield: [5, 6.5], down: 20, months: 36, hue: 186, image: "assets/img/p-crescent-bay-reef.jpg",
       tags: ["Sea view", "Payment plan", "Waterfront"], amenities: ["Infinity pool", "Kids play areas", "Concierge", "Jogging track"],
       highlights: ["Longer payment plan than ready towers", "One-bed option lowers the entry ticket"],
       tradeoffs: ["Possession still ahead", "Smaller units have more competition on resale"],
@@ -67,7 +104,7 @@ window.RAHZAR = {
     {
       id: "hmr-waterfront", name: "HMR Waterfront", builder: "hmr", zone: "dha", location: "DHA Phase 8, Karachi",
       type: "apartment", status: "construction", possession: 2028, priceFrom: 4.2, priceTo: 14, sizeFrom: 1100, sizeTo: 3000, beds: [1, 2, 3, 4],
-      yield: [5, 7], down: 20, months: 48, hue: 205,
+      yield: [5, 7], down: 20, months: 48, hue: 205, image: "assets/img/p-hmr-waterfront.jpg",
       tags: ["Sea view", "Long plan", "Off-plan"], amenities: ["Waterfront boulevard", "Clubhouse", "Retail and dining", "Smart security"],
       highlights: ["Lowest entry into DHA waterfront in this list", "48-month plan eases cash flow"],
       tradeoffs: ["Under construction: delivery timeline needs tracking", "Many towers selling at once"],
@@ -77,7 +114,7 @@ window.RAHZAR = {
     {
       id: "saima-marina", name: "Saima Marina Residence", builder: "saima", zone: "dha", location: "HMR Waterfront, DHA Phase 8",
       type: "apartment", status: "construction", possession: 2028, priceFrom: 3.9, priceTo: 9.5, sizeFrom: 1050, sizeTo: 2400, beds: [2, 3, 4],
-      yield: [5.5, 7], down: 15, months: 48, hue: 176,
+      yield: [5.5, 7], down: 15, months: 48, hue: 176, image: "assets/img/p-saima-marina.jpg",
       tags: ["Sea view", "Low down payment"], amenities: ["Marina views", "Gym", "Community hall", "Backup power"],
       highlights: ["15% down payment", "Boulevard and sea-facing options"],
       tradeoffs: ["Off-plan risk until structure completes", "Check view guarantees in the agreement"],
@@ -87,7 +124,7 @@ window.RAHZAR = {
     {
       id: "saima-one", name: "Saima One Residency", builder: "saima", zone: "clifton", location: "Clifton Block 5, Karachi",
       type: "apartment", status: "near", possession: 2027, priceFrom: 5.5, priceTo: 11, sizeFrom: 1600, sizeTo: 2900, beds: [3, 4],
-      yield: [4, 5.5], down: 25, months: 30, hue: 168,
+      yield: [4, 5.5], down: 25, months: 30, hue: 168, image: "assets/img/p-saima-one.jpg",
       tags: ["Prime Clifton", "Family size"], amenities: ["Schools nearby", "Rooftop garden", "Basement parking", "Lifts with backup"],
       highlights: ["Walk to Clifton schools and markets", "Large family layouts"],
       tradeoffs: ["Traffic around Block 5 at peak hours", "Lower rental yield than waterfront"],
@@ -97,7 +134,7 @@ window.RAHZAR = {
     {
       id: "saima-arabian-villas", name: "Saima Arabian Villas", builder: "saima", zone: "highway", location: "Off Superhighway, Karachi",
       type: "house", status: "ready", possession: 2024, priceFrom: 2.4, priceTo: 4.8, sizeFrom: 1500, sizeTo: 2700, beds: [3, 4, 5],
-      yield: [3.5, 4.5], down: 40, months: 12, hue: 150,
+      yield: [3.5, 4.5], down: 40, months: 12, hue: 150, image: "assets/img/p-saima-arabian-villas.jpg",
       tags: ["Gated villas", "Ready to move", "Own garden"], amenities: ["Gated entry", "Mosque", "Park", "Community shops"],
       highlights: ["A full house for the price of a city flat", "Ready, so no construction risk"],
       tradeoffs: ["Commute to the city centre", "Resale slower than central apartments"],
@@ -107,7 +144,7 @@ window.RAHZAR = {
     {
       id: "falaknaz-dynasty", name: "Falaknaz Dynasty", builder: "falaknaz", zone: "city", location: "Shahrah-e-Faisal, Karachi",
       type: "apartment", status: "ready", possession: 2024, priceFrom: 1.6, priceTo: 3.2, sizeFrom: 1100, sizeTo: 2000, beds: [2, 3],
-      yield: [5.5, 7], down: 35, months: 18, hue: 162,
+      yield: [5.5, 7], down: 35, months: 18, hue: 162, image: "assets/img/p-falaknaz-dynasty.jpg",
       tags: ["Near airport", "Ready to move", "Value"], amenities: ["Covered parking", "Security", "Lifts", "Play area"],
       highlights: ["Ready apartments under 2 crore", "Easy access to Shahrah-e-Faisal offices"],
       tradeoffs: ["Older finishes than new launches", "Road noise on front-facing units"],
@@ -117,7 +154,7 @@ window.RAHZAR = {
     {
       id: "falaknaz-presidency", name: "Falaknaz Presidency", builder: "falaknaz", zone: "city", location: "Shahrah-e-Faisal, Malir",
       type: "apartment", status: "near", possession: 2027, priceFrom: 1.3, priceTo: 2.6, sizeFrom: 950, sizeTo: 1750, beds: [2, 3],
-      yield: [6, 7.5], down: 20, months: 36, hue: 156,
+      yield: [6, 7.5], down: 20, months: 36, hue: 156, image: "assets/img/p-falaknaz-presidency.jpg",
       tags: ["Payment plan", "First home"], amenities: ["Community centre", "Gym", "Shops", "Backup power"],
       highlights: ["Lowest entry price in this list", "36-month plan"],
       tradeoffs: ["Possession ahead", "Check water supply arrangements"],
@@ -127,7 +164,7 @@ window.RAHZAR = {
     {
       id: "falaknaz-harmony", name: "Falaknaz Harmony", builder: "falaknaz", zone: "highway", location: "Scheme 33, Karachi",
       type: "apartment", status: "construction", possession: 2028, priceFrom: 0.95, priceTo: 1.9, sizeFrom: 850, sizeTo: 1550, beds: [2, 3],
-      yield: [6, 8], down: 15, months: 48, hue: 145,
+      yield: [6, 8], down: 15, months: 48, hue: 145, image: "assets/img/p-falaknaz-harmony.jpg",
       tags: ["Under 1 crore", "Long plan"], amenities: ["Park", "Mosque", "Security", "School site"],
       highlights: ["Entry below 1 crore", "Small monthly installments"],
       tradeoffs: ["Area still developing", "Longest wait to possession"],
@@ -137,7 +174,7 @@ window.RAHZAR = {
     {
       id: "bahria-heights", name: "Bahria Heights", builder: "bahria", zone: "highway", location: "Bahria Town Karachi, Superhighway",
       type: "apartment", status: "ready", possession: 2025, priceFrom: 1.1, priceTo: 2.4, sizeFrom: 1000, sizeTo: 1900, beds: [2, 3],
-      yield: [4.5, 6], down: 30, months: 24, hue: 140,
+      yield: [4.5, 6], down: 30, months: 24, hue: 140, image: "assets/img/p-bahria-heights.jpg",
       tags: ["Township", "Ready to move", "Amenities"], amenities: ["Theme park access", "Hospital", "Schools", "Grand mosque", "Golf"],
       highlights: ["Full township amenities", "Ready units in a secure community"],
       tradeoffs: ["Far from Clifton and DHA", "Township rules and charges to review"],
