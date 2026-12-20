@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
-<link rel="preload" as="image" href="assets/img/hero.jpg">
+
 <script>try{const t=localStorage.getItem('rz-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -34,8 +34,10 @@
     </a>
     <nav class="links" id="links" aria-label="Main">
       <a href="#properties">Properties</a>
+      <a href="#signature">Signature</a>
       <a href="#match">Find my property</a>
       <a href="#builders">Builders</a>
+      <a href="#invest">Invest</a>
       <a href="#planner">Budget planner</a>
       <a href="#overseas">Overseas</a>
       <a href="#partners">For developers</a>
@@ -63,9 +65,10 @@
         <a class="brand" href="#home" style="margin-bottom:14px"><img src="assets/mark-white.png" alt=""><span><b style="color:#fff">RAHZAR</b><small style="color:#8FB3AF">PROPERTIES</small></span></a>
         <p>Your property decision partner in Karachi. We help you find the right property, at the right budget, from the right builder.</p>
         <p class="small" id="footContact"></p>
+        <div class="fventure"><span class="small">A venture of</span><img src="assets/brand/madvert-white.png" alt="MADVERT LABS"></div>
       </div>
       <div><h4>Explore</h4><a href="#properties">All properties</a><a href="#match">Find my property</a><a href="#compare">Compare</a><a href="#builders">Builders</a></div>
-      <div><h4>Tools</h4><a href="#planner">Budget planner</a><a href="#overseas">Buying from overseas</a><a href="#consult">Book a consultation</a></div>
+      <div><h4>Tools</h4><a href="#invest">Investment planner</a><a href="#signature">Rahzar Signature</a><a href="#planner">Budget planner</a><a href="#overseas">Buying from overseas</a><a href="#consult">Book a consultation</a></div>
       <div><h4>Company</h4><a href="#about">About Rahzar</a><a href="#partners">For developers</a><a href="#about">How we earn</a></div>
     </div>
     <div class="legal">
@@ -78,6 +81,10 @@
 <a class="fab" id="fab" href="#consult" aria-label="Talk to an advisor">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>
 </a>
+<dialog id="lux" aria-label="Signature listing">
+  <button class="icon-btn pop-x" id="luxX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="luxBody"></div>
+</dialog>
 <dialog id="pop" aria-labelledby="popH">
   <div class="pop-in">
     <div class="pop-img"><img src="assets/img/int-1.jpg" alt=""></div>

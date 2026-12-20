@@ -9,10 +9,10 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const app = $("#app");
 
 /* ---------- state (remembered on this device) ---------- */
-const DEF = { fav: [], cmp: [], filters: { q: "", zone: "", builder: "", type: "", max: "", status: "", sort: "rec" }, quiz: { step: 0, a: {} }, planner: { price: 2, down: 25, months: 36, income: 450000, charges: 3, rent: 0 }, consult: {}, sent: null };
+const DEF = { fav: [], cmp: [], filters: { q: "", zone: "", builder: "", type: "", max: "", status: "", sort: "rec" }, quiz: { step: 0, a: {} }, planner: { price: 2, down: 25, months: 36, income: 450000, charges: 3, rent: 0 }, consult: {}, sent: null, inv: { budget: 10, years: 5, goal: "balanced", risk: "medium" } };
 let S = structuredClone(DEF);
 const save = () => { try { localStorage.setItem("rz-state", JSON.stringify(S)); } catch (e) {} };
-const load = d => { try { const x = d && Object.keys(d).length ? d : JSON.parse(localStorage.getItem("rz-state") || "{}"); S = { ...structuredClone(DEF), ...x, filters: { ...DEF.filters, ...(x.filters || {}) }, planner: { ...DEF.planner, ...(x.planner || {}) }, quiz: { ...DEF.quiz, ...(x.quiz || {}) } }; } catch (e) {} };
+const load = d => { try { const x = d && Object.keys(d).length ? d : JSON.parse(localStorage.getItem("rz-state") || "{}"); S = { ...structuredClone(DEF), ...x, filters: { ...DEF.filters, ...(x.filters || {}) }, planner: { ...DEF.planner, ...(x.planner || {}) }, quiz: { ...DEF.quiz, ...(x.quiz || {}) }, inv: { ...DEF.inv, ...(x.inv || {}) } }; } catch (e) {} };
 
 /* ---------- helpers ---------- */
 const builder = id => D.builders.find(b => b.id === id) || {};
@@ -129,6 +129,8 @@ function card(p) {
       <div class="facts"><span>${ic("bed")}${p.beds.join(", ")} bed</span><span>${ic("area")}${p.sizeFrom.toLocaleString()}–${p.sizeTo.toLocaleString()} sq ft</span><span>${ic("cal")}${p.possession}</span></div>
       <div class="chips">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
       <div class="pfoot"><span class="yield">Est. yield <b>${p.yield[0]}–${p.yield[1]}%</b></span><span class="rev" title="Rahzar Review progress">Review ${rv}%<i><em style="width:${rv}%"></em></i></span></div>
+      ${trk(p) ? `<div class="cstock"><span class="live"><i></i>${trk(p).avail} units left</span><span>${trk(p).soldPct}% sold · <b class="up">+${trk(p).gain.toFixed(0)}%</b> since launch</span></div>` : ""}
+      <button class="btn ghost sm intr" data-popup="interest" data-pid="${p.id}">${ic("chat")} I'm interested</button>
     </div></a>`;
 }
 const cta = (h = "Not sure where to start?", p = "Tell us your budget and goals. A Rahzar advisor will shortlist three options that genuinely fit, with the trade-offs explained.") => `
@@ -178,6 +180,22 @@ V.home = () => {
     <p class="note">${SAMPLE} <span class="small muted">Photos are representative until developer renders are added.</span></p>
   </div></section>
 
+  <section class="band sigband"><div class="wrap">
+    <div class="sec-head"><div><p class="kick dark">Rahzar Signature</p><h2 class="h-lg">Bungalows and sea-facing homes, ready now</h2><p class="lead">DHA Phase 8, Ocean Front, DHA and Clifton. Addresses stay private until you book a viewing.</p></div><a class="btn ghost" href="#signature">View the collection ${ic("arrow")}</a></div>
+    <div class="siggrid">${D.signature.slice(0, 3).map(sigCard).join("")}</div>
+    <p class="note"><span class="sample">Sample listings and photos for demonstration</span></p>
+  </div></section>
+
+  <section class="band alt"><div class="wrap">
+    <div class="sec-head"><div><p class="kick dark">Live inventory</p><h2 class="h-lg">Selling now: units left and price since launch</h2></div>${SAMPLE}</div>
+    <div class="livegrid">${D.projects.filter(p => trk(p) && p.status !== "ready").slice(0, 6).map(p => { const T = trk(p); return `<a class="lcard" href="#project-${p.id}"><div class="lc-top"><span class="live"><i></i>${T.avail} left</span><b class="up">+${T.gain.toFixed(0)}%</b></div><h3>${esc(p.name)}</h3><span class="small muted">Launched ${T.ly} at PKR ${T.lp.toLocaleString()}/ft² · now ${T.np.toLocaleString()}</span><div class="soldbar"><i style="width:${T.soldPct}%"></i></div><span class="small">${T.soldPct}% sold of ${T.units} units</span></a>`; }).join("")}</div>
+  </div></section>
+
+  <section class="band"><div class="wrap split">
+    <div><p class="kick dark">Rahzar Invest</p><h2 class="h-lg">Have a budget? Get a property portfolio.</h2><p class="lead">Enter your budget, horizon, goal and risk appetite. Rahzar spreads it across corridors and projects, keeps cash in reserve, and shows the yield and growth you can expect.</p><div class="hero-cta"><a class="btn" href="#invest">Build my portfolio ${ic("arrow")}</a></div></div>
+    <div class="panel">${(() => { const P = plan({ budget: 15, years: 5, goal: "balanced", risk: "medium" }), cols = ["#0B5D63", "#2E9C97", "#7FD8CF"]; const parts = [...P.picks.map((c, i) => [c.p.name, c.p.priceFrom, cols[i]]), ["Cash reserve", P.reserve, "#E0A33C"]]; return `<span class="small muted">Example: 15 crore, 5 years, balanced</span><div class="ivtop">${donut(parts)}<div class="ivleg">${parts.map(([l, v, c]) => `<div><i style="background:${c}"></i><span>${esc(l)}</span><b>${cr(v)}</b></div>`).join("")}</div></div>`; })()}</div>
+  </div></section>
+
   <section class="band deep areas"><div class="wrap">
     <div class="sec-head"><div><p class="kick">Find your side of the city</p><h2 class="h-lg" style="color:#fff">Clifton, DHA, highway or the city centre?</h2></div></div>
     <div class="ztabs" role="tablist">${D.zones.map(z => `<button role="tab" data-hz="${z.id}" class="${z.id === Z.id ? "on" : ""}" aria-selected="${z.id === Z.id}">${esc(z.name)}</button>`).join("")}</div>
@@ -215,13 +233,10 @@ V.home = () => {
   </div></section>
 
   <section class="band deep"><div class="wrap">
-    <div class="sec-head"><div><p class="kick">Credibility</p><h2 class="h-lg" style="color:#fff">Built on accountability</h2></div></div>
-    <div class="cred">
-      <div class="credmain"><span class="small" style="color:#8FB3AF">Backed by</span><b>${esc(C.backedBy.name)}</b><p>${esc(C.backedBy.line)}</p>
-        <ul class="why">${["Commission disclosed to every buyer", "Payments only to verified developer accounts", "Same comparison criteria for every project", "Complaints logged, resolved and reviewed"].map(x => `<li>${x}</li>`).join("")}</ul></div>
-      <div class="awards">${C.awards.map(w => `<div class="award${w.placeholder ? " ph" : ""}">${ic3("star")}<b>${esc(w.title)}</b><span>${esc(w.by)}</span>${w.placeholder ? `<em>Placeholder</em>` : ""}</div>`).join("")}</div>
-    </div>
-    <div class="plogos">${C.partners.map(p => `<div class="plogo${p.placeholder ? " ph" : ""}">${esc(p.name)}${p.placeholder ? "<em>Placeholder</em>" : ""}</div>`).join("")}</div>
+    <div class="venture"><div><p class="kick">A venture of</p><img class="mvlogo" src="${esc(C.venture.logo)}" alt="MADVERT LABS"><p class="lead" style="margin-top:16px">${esc(C.venture.line)}</p>
+      <ul class="why">${["Commission disclosed to every buyer", "Payments only to verified developer accounts", "Same comparison criteria for every project", "Complaints logged, resolved and reviewed"].map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div><h2 class="h-lg" style="color:#fff">Karachi's most transparent way to buy property.</h2><p class="lead">Six things you get with Rahzar that a listing portal won't give you.</p></div></div>
+    <div class="usps">${C.usps.map(([i, h, p]) => `<div class="usp"><div class="ic">${ic3(i)}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
   </div></section>
 
   <section class="band"><div class="wrap split">
@@ -311,7 +326,7 @@ V.project = id => {
         <div><span>Sizes</span><b>${p.sizeFrom.toLocaleString()}–${p.sizeTo.toLocaleString()} ft²</b></div>
         <div><span>Est. gross yield</span><b>${p.yield[0]}–${p.yield[1]}%</b></div>
       </div>
-      <div class="tabs" role="tablist">${[["overview", "Overview"], ["review", `Rahzar Review · ${revPct(p)}%`], ["payment", "Payment & returns"], ["location", "Location"]].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}" class="${ptab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="tabs" role="tablist">${[["overview", "Overview"], ["units", "Units & prices"], ["review", `Rahzar Review · ${revPct(p)}%`], ["payment", "Payment & returns"], ["location", "Location"]].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}" class="${ptab === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div id="tabBody">${ptabBody(p)}</div>
       <p style="margin-top:24px">${SAMPLE}</p>
     </div>
@@ -336,6 +351,7 @@ V.project = id => {
 };
 function ptabBody(p) {
   const z = zone(p.zone);
+  if (ptab === "units") return trackerPanel(p);
   if (ptab === "review") return `<p class="lead" style="font-size:16px">What we have checked for this project and what is still open. Always get your own legal review before payment.</p>${reviewList(p)}`;
   if (ptab === "payment") {
     const price = p.priceFrom * 1e7, down = price * p.down / 100, inst = (price - down) / p.months, rent = price * ((p.yield[0] + p.yield[1]) / 2) / 100 / 12;
@@ -351,6 +367,7 @@ function ptabBody(p) {
   return `<h3>About this project</h3><p>${esc(p.name)} by ${esc(builder(p.builder).name)} offers ${p.beds.join(", ")}-bedroom ${p.type === "house" ? "homes" : "apartments"} in ${esc(p.location)}, from ${p.sizeFrom.toLocaleString()} to ${p.sizeTo.toLocaleString()} sq ft.</p>
     <div class="pgal">${[pic(p), ...D.gallery.slice(0, 4).map(g => photo(g.src, g.cap))].map((h, i) => `<div class="${i === 0 ? "g0" : ""}">${h}</div>`).join("")}</div>
     <p class="small muted">Representative photos until the developer's official renders are added.</p>
+    ${D.trackRecord[p.builder] ? `<h3 style="margin-top:24px">${esc(builder(p.builder).short)}'s track record</h3><p class="small muted">What buyers of earlier projects paid, and what the same space is worth today. Sample data.</p>${trackRecord(p.builder)}` : ""}
     <h3 style="margin-top:24px">Amenities</h3><ul class="amen">${p.amenities.map(a => `<li>${ic("check", 2.2)}${esc(a)}</li>`).join("")}</ul>`;
 }
 
@@ -448,6 +465,7 @@ V.builder = id => { const b = builder(id); if (!b.id) return V.notfound(); const
   return `<section class="band deep"><div class="wrap"><div class="crumbs"><a href="#builders">Builders</a></div><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><span class="bmark" style="width:76px;height:76px;font-size:30px;background:linear-gradient(135deg,hsl(${b.hue},55%,30%),hsl(${b.hue},45%,55%))">${esc(b.short[0])}</span><div><h1 style="color:#fff;margin:0">${esc(b.name)}</h1><p class="lead" style="margin:4px 0 0">${esc(b.focus)}</p></div></div>
     <p class="lead" style="margin-top:20px">${esc(b.about)}</p>
     <div class="kv" style="max-width:720px;margin-top:24px"><div><span>Projects listed</span><b>${ps.length}</b></div><div><span>Price range</span><b>${cr(Math.min(...ps.map(p => p.priceFrom)))}+</b></div><div><span>Delivery record</span><b>Being documented</b></div></div></div></section>
+  ${D.trackRecord[id] ? `<section class="band alt"><div class="wrap"><div class="sec-head"><div><h2>Track record</h2><p class="lead">Earlier projects: launch price against today's price per square foot.</p></div>${SAMPLE}</div>${trackRecord(id)}</div></section>` : ""}
   <section class="band"><div class="wrap"><div class="sec-head"><h2>Projects by ${esc(b.short)}</h2>${SAMPLE}</div><div class="grid">${ps.map(card).join("")}</div></div></section>`; };
 
 /* Budget planner */
@@ -523,6 +541,123 @@ V.consult = () => { const c = S.consult, sel = consultFor || c.project || "";
 
 V.notfound = () => `<section class="band"><div class="wrap"><h1>Page not found</h1><p class="lead">That page has moved or doesn't exist.</p><a class="btn" href="#home">Back to home ${ic("arrow")}</a></div></section>`;
 
+/* ---------- v3: live tracker, track record, Signature, investment planner ---------- */
+const NOWY = 2026;
+function trk(p) {
+  const t = D.tracker[p.id]; if (!t) return null;
+  const [ly, lp, np, units, soldPct, resPct] = t, r = rnd(p.id + "u"), yrs = Math.max(1, NOWY - ly);
+  const hist = []; for (let y = ly; y <= NOWY; y++) { const k = (y - ly) / yrs; hist.push([y, Math.round(lp * (np / lp) ** k * (y === ly || y === NOWY ? 1 : .97 + r() * .05) / 100) * 100]); }
+  const sold = Math.round(units * soldPct / 100), res = Math.round(units * resPct / 100), avail = units - sold - res;
+  const cagr = ((np / lp) ** (1 / yrs) - 1) * 100, prev = hist[hist.length - 2][1];
+  return { ly, lp, np, units, sold, res, avail, soldPct, hist, cagr, prev, gain: (np / lp - 1) * 100, yGain: (np / prev - 1) * 100 };
+}
+function unitGrid(p, T) {
+  const per = p.type === "house" ? 10 : 8, floors = Math.min(12, Math.ceil(T.units / per)), r = rnd(p.id + "g"), cells = [];
+  const ps = T.sold / T.units, pr = T.res / T.units;
+  for (let f = floors; f >= 1; f--) for (let u = 0; u < per; u++) { const x = r(), st = x < ps ? "sold" : x < ps + pr ? "res" : "av", code = p.type === "house" ? `${String.fromCharCode(65 + (floors - f))}-${u + 1}` : `${f}${String.fromCharCode(65 + u)}`, size = Math.round((p.sizeFrom + (p.sizeTo - p.sizeFrom) * ((u % 4) / 3)) / 10) * 10; cells.push({ f, code, st, size }); }
+  return { per, cells };
+}
+function priceChart(T) {
+  const W = 560, H = 200, L = 52, R = 16, Tp = 14, B = 28, n = T.hist.length, max = Math.max(...T.hist.map(h => h[1])) * 1.08, min = Math.min(...T.hist.map(h => h[1])) * .85;
+  const X = i => L + (n === 1 ? 0 : i / (n - 1)) * (W - L - R), Y = v => Tp + (1 - (v - min) / (max - min)) * (H - Tp - B);
+  const pts = T.hist.map((h, i) => `${X(i).toFixed(1)},${Y(h[1]).toFixed(1)}`).join(" ");
+  return `<svg class="yc pc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price per square foot from ${T.ly} to ${NOWY}">
+    ${[0, .5, 1].map(k => { const v = min + (max - min) * k; return `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v / 1000)}k</text>`; }).join("")}
+    <polygon points="${L},${H - B} ${pts} ${W - R},${H - B}" class="pcfill"/>
+    <polyline class="yl" pathLength="1" points="${pts}" stroke="var(--brand)"/>
+    ${T.hist.map((h, i) => `<circle cx="${X(i)}" cy="${Y(h[1])}" r="${i === n - 1 ? 5 : 3}" fill="var(--brand)" class="${i === n - 1 ? "ydot" : ""}"/><text x="${X(i)}" y="${H - 8}" text-anchor="middle">${h[0]}</text>`).join("")}</svg>`;
+}
+function trackerPanel(p) {
+  const T = trk(p); if (!T) return "";
+  const G = unitGrid(p, T), unit = p.sizeFrom * T.np, unitPrev = p.sizeFrom * T.prev, cash = unitPrev * p.down / 100;
+  return `<div class="trk">
+    <div class="trk-top"><span class="live"><i></i>Inventory tracker</span><span class="small muted">Updated from the developer's sheet · sample data</span></div>
+    <div class="kv">
+      <div><span>Available</span><b style="color:var(--brand)">${T.avail}</b></div><div><span>Reserved</span><b>${T.res}</b></div><div><span>Sold</span><b>${T.sold} <small class="muted">of ${T.units}</small></b></div>
+      <div><span>Launch price (${T.ly})</span><b>PKR ${T.lp.toLocaleString()}/ft²</b></div><div><span>Price today</span><b>PKR ${T.np.toLocaleString()}/ft²</b></div><div><span>Since launch</span><b class="up">+${T.gain.toFixed(0)}%</b></div>
+    </div>
+    <div class="soldbar" aria-label="${T.soldPct}% sold"><i style="width:${T.soldPct}%"></i><em style="width:${100 - T.soldPct - (T.res / T.units * 100)}%"></em></div>
+    <p class="small muted" style="margin:6px 0 22px">${T.soldPct}% sold. ${T.avail} units left at today's price.</p>
+    <div class="split" style="gap:20px;align-items:start">
+      <div><h3 style="font-size:17px">Price per sq ft since launch</h3>${priceChart(T)}</div>
+      <div class="early panel"><span class="small muted">If you booked a year ago</span>
+        <div class="big">+${pkr(unit - unitPrev).replace("PKR ", "PKR ")}</div>
+        <p style="margin:6px 0 10px">A ${p.sizeFrom.toLocaleString()} sq ft unit bought at PKR ${T.prev.toLocaleString()}/ft² is worth about <b>${cr(unit / 1e7)}</b> today, up <b class="up">${T.yGain.toFixed(1)}%</b>.</p>
+        <p class="small muted" style="margin:0">On a ${p.down}% down payment (${pkr(cash)}), that is roughly a ${((unit - unitPrev) / cash * 100).toFixed(0)}% return on cash paid in. Average growth since launch: ${T.cagr.toFixed(1)}% a year.</p></div>
+    </div>
+    <h3 style="font-size:17px;margin-top:26px">Unit availability</h3>
+    <div class="ulegend"><span><i class="av"></i>Available</span><span><i class="res"></i>Reserved</span><span><i class="sold"></i>Sold</span><span class="muted small">Tap an available unit to ask about it</span></div>
+    <div class="ugrid" style="--per:${G.per}">${G.cells.map(c => c.st === "av" ? `<button class="u av" data-unit="${c.code}" data-pid="${p.id}" title="${c.code} · ${c.size.toLocaleString()} sq ft · about ${cr(c.size * T.np / 1e7)}">${c.code}</button>` : `<span class="u ${c.st}" title="${c.code} · ${c.st === "sold" ? "Sold" : "Reserved"}">${c.code}</span>`).join("")}</div>
+  </div>`;
+}
+function trackRecord(bid) {
+  const L = D.trackRecord[bid]; if (!L) return "";
+  return `<div class="trec">${L.map(([d, a, ly, dy, lp, np]) => { const yrs = NOWY - ly, c = ((np / lp) ** (1 / yrs) - 1) * 100; return `<div class="tr"><div><b>${esc(d)}</b><span class="small muted">${esc(a)} · launched ${ly}, delivered ${dy}</span></div><div class="trn"><span>PKR ${lp.toLocaleString()} → ${np.toLocaleString()}/ft²</span><b class="up">+${Math.round((np / lp - 1) * 100)}%</b><small class="muted">${c.toFixed(1)}% a year</small></div></div>`; }).join("")}</div>`;
+}
+
+/* Signature */
+const sigCard = s => `<button class="sig" data-sig="${s.id}"><span class="sigimg"><img class="photo" src="${esc(s.img)}" alt="${esc(s.title)}" loading="lazy"><em>${esc(s.status)}</em></span><span class="sigcap"><small>${esc(s.area)} · address on request</small><b>${esc(s.title)}</b><span>${esc(s.size)} · ${s.beds} bed · ${s.baths} bath</span><strong>PKR ${s.price} Cr</strong></span></button>`;
+V.signature = () => `<section class="band deep sighero"><div class="wrap"><p class="kick">Rahzar Signature</p><h1 class="h-lg" style="color:#fff;max-width:18ch">Karachi's finest homes, shown privately.</h1>
+  <p class="lead">Ready bungalows, sea-facing residences and penthouses in DHA Phase 8, Ocean Front, DHA and Clifton. Exact addresses are shared only after a verified viewing request.</p>
+  <div class="hero-cta"><button class="btn light" data-popup="signature">Request a private viewing ${ic("arrow")}</button></div></div></section>
+  <section class="band"><div class="wrap"><div class="sec-head"><div><h2>Available now</h2></div><span class="sample">Sample listings and photos for demonstration</span></div>
+  <div class="siggrid">${D.signature.map(sigCard).join("")}</div></div></section>`;
+function openSig(id) {
+  const s = D.signature.find(x => x.id === id), m = $("#lux"); if (!s) return;
+  const imgs = [s.img, ...s.gallery.map(i => `assets/img/lux/i${i}.jpg`)];
+  $("#luxBody").innerHTML = `<div class="luxgal" id="luxgal">${imgs.map((src, i) => `<figure><img src="${esc(src)}" alt="${esc(s.title)} photo ${i + 1}"></figure>`).join("")}</div>
+    <div class="luxnav"><button class="icon-btn" data-lg="-1" aria-label="Previous photo">${ic("arrow")}</button><span class="small muted">${imgs.length} photos · swipe</span><button class="icon-btn" data-lg="1" aria-label="Next photo">${ic("arrow")}</button></div>
+    <div class="luxinfo"><div><small class="muted">${esc(s.area)} · address shared after a verified viewing request</small><h2>${esc(s.title)}</h2>
+      <div class="chips">${s.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>
+      <div class="kv"><div><span>Price</span><b>PKR ${s.price} Cr</b></div><div><span>Size</span><b>${esc(s.size)}</b></div><div><span>Bedrooms</span><b>${s.beds}</b></div><div><span>Status</span><b>${esc(s.status)}</b></div></div>
+      <button class="btn" style="width:100%" data-popup="signature" data-sigid="${s.id}">I'm interested: talk to a Rahzar advisor ${ic("arrow")}</button>
+      <p class="small muted" style="margin:8px 0 0">Sample listing and photos for demonstration.</p></div>`;
+  m.showModal ? m.showModal() : m.setAttribute("open", "");
+}
+
+/* Investment planner */
+const INV = { budget: 10, years: 5, goal: "balanced", risk: "medium" };
+function plan(o) {
+  const reservePct = { low: .15, medium: .1, high: .05 }[o.risk], budget = o.budget, reserve0 = budget * reservePct; let left = budget - reserve0;
+  const sc = D.projects.map(p => { const T = trk(p), g = T ? Math.min(T.cagr, 14) : 6, y = (p.yield[0] + p.yield[1]) / 2, rv = revPct(p);
+    let s = o.goal === "income" ? y * 3 + g * .5 : o.goal === "growth" ? g * 2 + y * .5 : y * 1.6 + g * 1.2;
+    if (o.risk === "low") s += (p.status === "ready" ? 4 : -3) + rv / 25; if (o.risk === "high") s += p.status === "construction" ? 3 : 0;
+    return { p, g, y, s, rv }; }).sort((a, b) => b.s - a.s);
+  const picks = [], zones = new Set(), cap = budget < 3 ? 1 : budget < 8 ? .7 : .5;
+  for (const c of sc) { if (picks.length >= 3) break; if (c.p.priceFrom > left || c.p.priceFrom > (budget - reserve0) * cap && picks.length) continue; if (zones.has(c.p.zone) && sc.some(x => !zones.has(x.p.zone) && x.p.priceFrom <= left && !picks.includes(x) && x.s > c.s - 3)) continue;
+    picks.push(c); zones.add(c.p.zone); left -= c.p.priceFrom; }
+  for (const c of sc) { if (picks.length >= 4 || left < reserve0 * .5) break; if (!picks.includes(c) && c.p.priceFrom <= left) { picks.push(c); left -= c.p.priceFrom; } }
+  const reserve = reserve0 + left, inv = picks.reduce((t, c) => t + c.p.priceFrom, 0);
+  const rent = picks.reduce((t, c) => t + c.p.priceFrom * c.y / 100, 0), yBl = inv ? rent / inv * 100 : 0;
+  const proj = k => picks.reduce((t, c) => t + c.p.priceFrom * (1 + c.g / 100 * k) ** o.years, 0) + rent * o.years;
+  return { picks, reserve, inv, rent, yBl, cons: proj(.5), exp: proj(1), budget };
+}
+function donut(parts) {
+  const tot = parts.reduce((t, p) => t + p[1], 0); let a = -Math.PI / 2; const R = 80, r = 52, cx = 100, cy = 100;
+  return `<svg viewBox="0 0 200 200" class="donut" role="img" aria-label="Allocation">${parts.map(([l, v, c]) => { const a2 = a + v / tot * Math.PI * 2, lg = a2 - a > Math.PI ? 1 : 0;
+    const d = `M${cx + R * Math.cos(a)} ${cy + R * Math.sin(a)}A${R} ${R} 0 ${lg} 1 ${cx + R * Math.cos(a2)} ${cy + R * Math.sin(a2)}L${cx + r * Math.cos(a2)} ${cy + r * Math.sin(a2)}A${r} ${r} 0 ${lg} 0 ${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}Z`; a = a2; return `<path d="${d}" fill="${c}"/>`; }).join("")}
+    <text x="100" y="96" text-anchor="middle" class="dt">PKR</text><text x="100" y="118" text-anchor="middle" class="dv">${+tot.toFixed(1)} Cr</text></svg>`;
+}
+V.invest = () => `<section class="band"><div class="wrap">
+  <div class="sec-head"><div><p class="kick dark">Rahzar Invest</p><h1 class="h-lg">Build your Karachi property portfolio</h1><p class="lead">Tell us your budget, time horizon, goal and appetite for risk. The planner applies the rules experienced property investors use: spread across corridors, mix ready and off-plan, never put everything in one project, and keep cash in reserve.</p></div></div>
+  <div class="planner"><div class="qbox">
+    <div class="field"><div class="rng"><label for="iv-budget">Total budget</label><output id="o-iv-budget">${cr(S.inv.budget)}</output></div><input type="range" id="iv-budget" data-iv="budget" min="1" max="100" step="0.5" value="${S.inv.budget}"></div>
+    ${[["years", "Time horizon", [[3, "3 years"], [5, "5 years"], [10, "10 years"]]], ["goal", "Main goal", [["income", "Rental income"], ["balanced", "Balanced"], ["growth", "Capital growth"]]], ["risk", "Risk appetite", [["low", "Low"], ["medium", "Medium"], ["high", "High"]]]]
+      .map(([k, l, os]) => `<div class="field"><label>${l}</label><div class="seg" role="group" aria-label="${l}">${os.map(([v, t]) => `<button data-ivk="${k}" data-ivv="${v}" class="${String(S.inv[k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div></div>`).join("")}
+    <p class="muted small" style="margin:0">A planning tool using sample prices, yields and growth rates. Not financial advice: your advisor will verify every number.</p>
+  </div><div id="ivOut"></div></div></div></section>`;
+function drawInvest() {
+  const o = $("#ivOut"); if (!o) return;
+  const P = plan(S.inv), cols = ["#0B5D63", "#2E9C97", "#7FD8CF", "#C9D6D3"];
+  const parts = [...P.picks.map((c, i) => [c.p.name, c.p.priceFrom, cols[i]]), ["Cash reserve", P.reserve, "#E0A33C"]];
+  o.innerHTML = P.picks.length ? `<div class="panel"><div class="ivtop">${donut(parts)}<div class="ivleg">${parts.map(([l, v, c]) => `<div><i style="background:${c}"></i><span>${esc(l)}</span><b>${cr(v)} · ${Math.round(v / P.budget * 100)}%</b></div>`).join("")}</div></div>
+    <div class="kv" style="margin:18px 0 0"><div><span>Blended gross yield</span><b>${P.yBl.toFixed(1)}%</b></div><div><span>Est. yearly rent</span><b>${cr(P.rent)}</b></div><div><span>In ${S.inv.years} yrs (cautious)</span><b>${cr(P.cons)}</b></div><div><span>In ${S.inv.years} yrs (expected)</span><b class="up">${cr(P.exp)}</b></div></div></div>
+    <div class="panel" style="margin-top:16px"><h3 style="font-size:17px">Why this mix</h3>${P.picks.map(c => `<a class="ivp" href="#project-${c.p.id}"><span><b>${esc(c.p.name)}</b><small class="muted">${esc(zone(c.p.zone).name)} · ${STATUS[c.p.status]} · yield ${c.p.yield[0]}–${c.p.yield[1]}% · ${c.g.toFixed(1)}% a year since launch</small></span><span class="price" style="font-size:17px;white-space:nowrap">${cr(c.p.priceFrom)}</span></a>`).join("")}
+      <ul class="why" style="margin-top:14px"><li>${P.picks.length > 1 ? `Spread across ${new Set(P.picks.map(c => c.p.zone)).size} corridors so one area's slowdown doesn't sink the portfolio` : "One strong project now; add a second corridor as the budget grows"}</li><li>${Math.round(P.reserve / P.budget * 100)}% kept liquid for installments, transfer charges and opportunities</li><li>${S.inv.goal === "income" ? "Weighted to ready units with the highest rental yield" : S.inv.goal === "growth" ? "Weighted to projects with the strongest price growth since launch" : "Balanced between rental income and price growth"}</li></ul>
+      <button class="btn" style="width:100%;margin-top:10px" data-popup="invest">Talk about this plan with a Rahzar advisor ${ic("arrow")}</button></div>`
+  : `<div class="empty"><h3>Budget below our current entry prices</h3><p>The lowest entry in our inventory is ${cr(Math.min(...D.projects.map(p => p.priceFrom)))}. An advisor can look at installment plans or off-list options.</p><button class="btn" data-popup="invest">Ask an advisor</button></div>`;
+}
+
 /* ---------- live yield chart (SVG, drawn at its width) ---------- */
 function drawYield() {
   for (const box of $$(".ychart")) {
@@ -544,9 +679,11 @@ const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecti
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }), { threshold: .6 });
 
 /* ---------- popup lead form ---------- */
-const POP = { "price-list": ["Get the latest price list", "Tell us where to send it. An advisor will share current prices and payment plans on WhatsApp."], overseas: ["Book a call in your time zone", "We'll arrange a call and a live video tour at a time that suits you abroad."], default: ["Talk to a Rahzar advisor", "Free, no-obligation advice. We call back within two working hours."] };
-function openPop(kind = "default", pid = "") {
-  const [h, p] = POP[kind] || POP.default, m = $("#pop");
+const POP = { "price-list": ["Get the latest price list", "Tell us where to send it. An advisor will share current prices and payment plans on WhatsApp."], interest: ["Talk about this property with a Rahzar advisor", "Tell us how to reach you and we'll call with prices, available units and payment plans."], unit: ["Ask about this unit", "We'll confirm the unit is still available, its exact price and the payment plan."], signature: ["Request a private viewing", "Signature addresses are shared only after we verify your request. An advisor will call you to arrange a viewing."], invest: ["Talk about your investment plan", "A Rahzar advisor will review this portfolio with you and verify every number."], overseas: ["Book a call in your time zone", "We'll arrange a call and a live video tour at a time that suits you abroad."], default: ["Talk to a Rahzar advisor", "Free, no-obligation advice. We call back within two working hours."] };
+let popNote = "";
+function openPop(kind = "default", pid = "", note = "") {
+  popNote = note; if ($("#lux")?.open) $("#lux").close();
+  const [h0, p] = POP[kind] || POP.default, m = $("#pop"), h = note ? `${h0}: ${note}` : h0;
   $("#popH").textContent = h; $("#popP").textContent = p; $("#popDone").innerHTML = ""; $("#popForm").hidden = false;
   $("#p-project").innerHTML = opts(D.projects.map(x => [x.id, x.name]), pid, "Any project");
   m.dataset.kind = kind; m.showModal ? m.showModal() : m.setAttribute("open", ""); $("#p-name").focus();
@@ -566,11 +703,11 @@ function route() {
   const same = current === h; current = h;
   app.innerHTML = html;
   if (!same) { app.style.animation = "none"; app.offsetHeight; app.style.animation = ""; window.scrollTo({ top: 0, behavior: "instant" }); }
-  drawList(); drawQuiz(); drawPlanner(); $$(".ychart svg").forEach(x => yro.observe(x)); drawYield(); $$(".count").forEach(x => cio.observe(x));
+  drawList(); drawQuiz(); drawPlanner(); drawInvest(); $$(".ychart svg").forEach(x => yro.observe(x)); drawYield(); $$(".count").forEach(x => cio.observe(x));
   const base = h.split("-")[0];
   $$(".links a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + h || (base === "project" && a.getAttribute("href") === "#properties") || (base === "builder" && a.getAttribute("href") === "#builders")));
   $("#links").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
-  document.title = ({ home: "Rahzar Properties", properties: "Properties · Rahzar", match: "Find my property · Rahzar", compare: "Compare · Rahzar", builders: "Builders · Rahzar", planner: "Budget planner · Rahzar", overseas: "Overseas buyers · Rahzar", partners: "For developers · Rahzar", about: "About · Rahzar", consult: "Book a consultation · Rahzar" })[h] || (proj(h.slice(8))?.name || builder(h.slice(8)).name || "Rahzar") + " · Rahzar";
+  document.title = ({ home: "Rahzar Properties", properties: "Properties · Rahzar", match: "Find my property · Rahzar", compare: "Compare · Rahzar", builders: "Builders · Rahzar", planner: "Budget planner · Rahzar", overseas: "Overseas buyers · Rahzar", partners: "For developers · Rahzar", about: "About · Rahzar", consult: "Book a consultation · Rahzar", signature: "Rahzar Signature", invest: "Investment planner · Rahzar" })[h] || (proj(h.slice(8))?.name || builder(h.slice(8)).name || "Rahzar") + " · Rahzar";
   $("#fab").style.display = h === "consult" ? "none" : "";
 }
 const rerender = () => { const y = scrollY; route(); window.scrollTo({ top: y, behavior: "instant" }); };
@@ -578,12 +715,17 @@ const updCmp = () => $("#cmpBtn").dataset.n = S.cmp.length;
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-hz],[data-gal],[data-popup],#popX,[data-fav],[data-cmp],[data-zone],[data-tab],[data-q],[data-st],[data-go],[data-for],[data-interest],[data-plan],#qNext,#qBack,#qReset,#clearF,#cmpDemo,#menuBtn,#themeBtn");
+  const t = e.target.closest("[data-unit],[data-sig],[data-lg],#luxX,[data-ivk],[data-hz],[data-gal],[data-popup],#popX,[data-fav],[data-cmp],[data-zone],[data-tab],[data-q],[data-st],[data-go],[data-for],[data-interest],[data-plan],#qNext,#qBack,#qReset,#clearF,#cmpDemo,#menuBtn,#themeBtn");
   if (!t) return;
   const d = t.dataset;
+  if (d.unit) { const p = proj(d.pid); openPop("unit", d.pid, `${p.name}, unit ${d.unit}`); return; }
+  if (d.sig) { openSig(d.sig); return; }
+  if (d.lg) { const g = $("#luxgal"); g.scrollBy({ left: +d.lg * g.clientWidth, behavior: "smooth" }); return; }
+  if (t.id === "luxX") { $("#lux").close ? $("#lux").close() : $("#lux").removeAttribute("open"); return; }
+  if (d.ivk) { S.inv[d.ivk] = d.ivk === "years" ? +d.ivv : d.ivv; save(); $$(`[data-ivk="${d.ivk}"]`).forEach(b => b.classList.toggle("on", b.dataset.ivv === d.ivv)); drawInvest(); return; }
   if (d.hz) { hzone = d.hz; rerender(); return; }
   if (d.gal) { const g = $("#gal"); g.scrollBy({ left: +d.gal * g.clientWidth * .8, behavior: "smooth" }); return; }
-  if (d.popup !== undefined) { e.preventDefault(); openPop(d.popup, d.pid || ""); return; }
+  if (d.popup !== undefined) { e.preventDefault(); e.stopPropagation(); const sg = d.sigid && D.signature.find(x => x.id === d.sigid); const P = d.popup === "invest" && plan(S.inv); openPop(d.popup, d.pid || "", sg ? `${sg.title}, ${sg.area}` : P ? `budget ${cr(P.budget)}, ${S.inv.years} years, ${S.inv.goal} goal, ${S.inv.risk} risk: ${P.picks.map(c => c.p.name).join(", ")}` : ""); return; }
   if (t.id === "popX") { $("#pop").close ? $("#pop").close() : $("#pop").removeAttribute("open"); return; }
   if (d.fav) { e.preventDefault(); e.stopPropagation(); const i = S.fav.indexOf(d.fav); i < 0 ? S.fav.push(d.fav) : S.fav.splice(i, 1); save(); toast(i < 0 ? "Saved to your shortlist" : "Removed from shortlist"); rerender(); return; }
   if (d.cmp) { e.preventDefault(); e.stopPropagation(); const i = S.cmp.indexOf(d.cmp); if (i < 0) { if (S.cmp.length >= 3) { toast("You can compare up to 3 projects"); return; } S.cmp.push(d.cmp); toast("Added to compare"); } else { S.cmp.splice(i, 1); toast("Removed from compare"); } save(); updCmp(); rerender(); return; }
@@ -609,6 +751,7 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "q") { S.filters.q = t.value; save(); drawList(); }
+  if (t.dataset.iv) { S.inv.budget = +t.value; save(); $("#o-iv-budget").textContent = cr(+t.value); drawInvest(); }
   if (t.dataset.pl) { S.planner[t.dataset.pl] = +t.value; save(); const k = t.dataset.pl, v = +t.value; $("#o-" + k).textContent = { price: cr(v), down: v + "%", months: v + " months", income: pkr(v), charges: v + "%" }[k]; drawPlanner(); }
   if (t.closest("#cform")) { S.consult = { name: $("#c-name").value, phone: $("#c-phone").value, interest: $("#c-interest").value, time: $("#c-time").value, project: $("#c-project").value, msg: $("#c-msg").value }; save(); }
 });
@@ -635,7 +778,7 @@ document.addEventListener("submit", e => {
     const n = $("#p-name").value.trim(), ph = $("#p-phone").value.trim();
     if (!n || ph.replace(/\D/g, "").length < 10) { toast("Please add your name and a valid phone number"); return; }
     const pr = proj($("#p-project").value), k = $("#pop").dataset.kind;
-    const msg = `Assalam o Alaikum, I'm ${n}. ${(POP[k] || POP.default)[0]}.${pr ? ` Project: ${pr.name}.` : ""} Budget: ${$("#p-budget").selectedOptions[0].text}. Phone: ${ph}`;
+    const msg = `Assalam o Alaikum, I'm ${n}. ${(POP[k] || POP.default)[0]}.${popNote ? ` ${popNote}.` : ""}${pr ? ` Project: ${pr.name}.` : ""} Budget: ${$("#p-budget").selectedOptions[0].text}. Phone: ${ph}`;
     e.target.hidden = true; $("#popDone").innerHTML = `<h3>Almost done</h3><p class="muted">Send this to our advisors on WhatsApp so it reaches them right away.</p><a class="btn" style="width:100%" href="${wa(msg)}" target="_blank" rel="noopener">${ic("chat")} Send on WhatsApp</a>`;
   }
   if (e.target.id === "cform") {
