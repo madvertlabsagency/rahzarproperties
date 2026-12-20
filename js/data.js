@@ -1,0 +1,159 @@
+/* Rahzar Properties: site content and inventory.
+   ------------------------------------------------------------------
+   This is the one file the team edits to add or update stock.
+   IMPORTANT: every price, yield, payment plan and review status below
+   is SAMPLE DATA for design and demo. Verify each figure with the
+   developer and the Rahzar Review checklist before going live.
+   Prices are in PKR crore (1 crore = 10,000,000). Sizes are sq ft.
+   ------------------------------------------------------------------ */
+
+window.RAHZAR = {
+  contact: {
+    // Replace with the real numbers before launch.
+    phone: "+92 21 555 0100",
+    whatsapp: "922155550100", // digits only, used for wa.me links
+    email: "", // add the business email
+    office: "Karachi, Pakistan",
+    hours: "Mon to Sat, 10 am to 7 pm"
+  },
+
+  /* Media slots. Drop files in assets/img or assets/video and set the paths.
+     Empty values fall back to the built-in illustrations.
+     Each project also accepts image: "assets/img/<project-id>.webp". */
+  media: {
+    heroImage: "",   // e.g. "assets/img/hero-karachi.webp" (2400x1350)
+    heroVideo: ""    // e.g. "assets/video/hero.mp4" (muted loop, 10-20 s, under 8 MB)
+  },
+
+  zones: [
+    { id: "clifton", name: "Clifton side", areas: "Clifton, Seaview, Boat Basin", note: "Sea-facing towers, established schools and dining, highest price per sq ft." },
+    { id: "dha", name: "DHA side", areas: "DHA phases incl. Phase 8 waterfront", note: "Gated community feel, new waterfront high-rises, strong rental demand from corporates." },
+    { id: "highway", name: "Highway side", areas: "Superhighway, Scheme 33, Northern Bypass", note: "Larger homes for the budget, gated townships, longer commute to the city core." },
+    { id: "city", name: "Central city", areas: "Shahrah-e-Faisal, Gulshan, Jauhar, Malir", note: "Close to offices, airport and universities, good value apartments." }
+  ],
+
+  builders: [
+    { id: "emaar", name: "Emaar Pakistan", short: "Emaar", hue: 190, since: "Karachi presence since the 2000s", focus: "Master-planned waterfront high-rise living", about: "Part of an international developer group. In Karachi, known for its Crescent Bay waterfront community in DHA Phase 8." },
+    { id: "hmr", name: "HMR Group", short: "HMR", hue: 205, since: "Karachi developer", focus: "Waterfront towers and mixed-use", about: "Developer of the HMR Waterfront community in DHA Phase 8, with several towers and partner projects within the community." },
+    { id: "saima", name: "Saima Group", short: "Saima", hue: 170, since: "Long-running Karachi builder", focus: "Apartments and villas across price bands", about: "One of Karachi's most active builders, with projects from Clifton apartments to gated villa communities off the highway." },
+    { id: "falaknaz", name: "Falaknaz Group", short: "Falaknaz", hue: 160, since: "Long-running Karachi builder", focus: "Mid-market apartments near Shahrah-e-Faisal", about: "Known for apartment projects along the Shahrah-e-Faisal and Malir corridor, popular with families and first-time buyers." },
+    { id: "bahria", name: "Bahria Town", short: "Bahria", hue: 150, since: "National developer", focus: "Gated townships with full amenities", about: "Developer of Bahria Town Karachi on the Superhighway, a large gated township with villas, apartments and commercial areas." }
+  ],
+
+  /* status: ready | near | construction | launch
+     review: each Rahzar Review check is "done", "progress" or "open"
+     fit: 0 to 10, how well it suits each buyer profile (team judgement) */
+  projects: [
+    {
+      id: "crescent-bay-coral", name: "Coral Towers, Crescent Bay", builder: "emaar", zone: "dha", location: "DHA Phase 8, Karachi",
+      type: "apartment", status: "ready", possession: 2025, priceFrom: 7.5, priceTo: 18, sizeFrom: 1650, sizeTo: 3400, beds: [2, 3, 4],
+      yield: [4.5, 6], down: 30, months: 24, hue: 192,
+      tags: ["Sea view", "Gated", "Ready to move"], amenities: ["Beachfront promenade", "Gym and pool", "24/7 security", "Retail podium", "Covered parking"],
+      highlights: ["Ready units you can visit today", "Strong expat and corporate rental pool", "International-standard management"],
+      tradeoffs: ["Highest entry price in this list", "Maintenance charges above city average"],
+      fit: { family: 8, invest: 7, overseas: 9 },
+      review: { identity: "done", title: "done", approvals: "progress", scope: "done", construction: "done", history: "done", terms: "progress", risks: "progress" }
+    },
+    {
+      id: "crescent-bay-reef", name: "Reef Towers, Crescent Bay", builder: "emaar", zone: "dha", location: "DHA Phase 8, Karachi",
+      type: "apartment", status: "near", possession: 2027, priceFrom: 6.8, priceTo: 15, sizeFrom: 1500, sizeTo: 3100, beds: [1, 2, 3],
+      yield: [5, 6.5], down: 20, months: 36, hue: 186,
+      tags: ["Sea view", "Payment plan", "Waterfront"], amenities: ["Infinity pool", "Kids play areas", "Concierge", "Jogging track"],
+      highlights: ["Longer payment plan than ready towers", "One-bed option lowers the entry ticket"],
+      tradeoffs: ["Possession still ahead", "Smaller units have more competition on resale"],
+      fit: { family: 7, invest: 8, overseas: 8 },
+      review: { identity: "done", title: "done", approvals: "progress", scope: "progress", construction: "progress", history: "done", terms: "progress", risks: "open" }
+    },
+    {
+      id: "hmr-waterfront", name: "HMR Waterfront", builder: "hmr", zone: "dha", location: "DHA Phase 8, Karachi",
+      type: "apartment", status: "construction", possession: 2028, priceFrom: 4.2, priceTo: 14, sizeFrom: 1100, sizeTo: 3000, beds: [1, 2, 3, 4],
+      yield: [5, 7], down: 20, months: 48, hue: 205,
+      tags: ["Sea view", "Long plan", "Off-plan"], amenities: ["Waterfront boulevard", "Clubhouse", "Retail and dining", "Smart security"],
+      highlights: ["Lowest entry into DHA waterfront in this list", "48-month plan eases cash flow"],
+      tradeoffs: ["Under construction: delivery timeline needs tracking", "Many towers selling at once"],
+      fit: { family: 6, invest: 9, overseas: 7 },
+      review: { identity: "done", title: "progress", approvals: "progress", scope: "progress", construction: "progress", history: "progress", terms: "progress", risks: "open" }
+    },
+    {
+      id: "saima-marina", name: "Saima Marina Residence", builder: "saima", zone: "dha", location: "HMR Waterfront, DHA Phase 8",
+      type: "apartment", status: "construction", possession: 2028, priceFrom: 3.9, priceTo: 9.5, sizeFrom: 1050, sizeTo: 2400, beds: [2, 3, 4],
+      yield: [5.5, 7], down: 15, months: 48, hue: 176,
+      tags: ["Sea view", "Low down payment"], amenities: ["Marina views", "Gym", "Community hall", "Backup power"],
+      highlights: ["15% down payment", "Boulevard and sea-facing options"],
+      tradeoffs: ["Off-plan risk until structure completes", "Check view guarantees in the agreement"],
+      fit: { family: 6, invest: 8, overseas: 7 },
+      review: { identity: "done", title: "progress", approvals: "progress", scope: "open", construction: "progress", history: "done", terms: "progress", risks: "open" }
+    },
+    {
+      id: "saima-one", name: "Saima One Residency", builder: "saima", zone: "clifton", location: "Clifton Block 5, Karachi",
+      type: "apartment", status: "near", possession: 2027, priceFrom: 5.5, priceTo: 11, sizeFrom: 1600, sizeTo: 2900, beds: [3, 4],
+      yield: [4, 5.5], down: 25, months: 30, hue: 168,
+      tags: ["Prime Clifton", "Family size"], amenities: ["Schools nearby", "Rooftop garden", "Basement parking", "Lifts with backup"],
+      highlights: ["Walk to Clifton schools and markets", "Large family layouts"],
+      tradeoffs: ["Traffic around Block 5 at peak hours", "Lower rental yield than waterfront"],
+      fit: { family: 9, invest: 6, overseas: 7 },
+      review: { identity: "done", title: "done", approvals: "done", scope: "progress", construction: "progress", history: "done", terms: "progress", risks: "progress" }
+    },
+    {
+      id: "saima-arabian-villas", name: "Saima Arabian Villas", builder: "saima", zone: "highway", location: "Off Superhighway, Karachi",
+      type: "house", status: "ready", possession: 2024, priceFrom: 2.4, priceTo: 4.8, sizeFrom: 1500, sizeTo: 2700, beds: [3, 4, 5],
+      yield: [3.5, 4.5], down: 40, months: 12, hue: 150,
+      tags: ["Gated villas", "Ready to move", "Own garden"], amenities: ["Gated entry", "Mosque", "Park", "Community shops"],
+      highlights: ["A full house for the price of a city flat", "Ready, so no construction risk"],
+      tradeoffs: ["Commute to the city centre", "Resale slower than central apartments"],
+      fit: { family: 9, invest: 5, overseas: 6 },
+      review: { identity: "done", title: "done", approvals: "done", scope: "done", construction: "done", history: "done", terms: "progress", risks: "progress" }
+    },
+    {
+      id: "falaknaz-dynasty", name: "Falaknaz Dynasty", builder: "falaknaz", zone: "city", location: "Shahrah-e-Faisal, Karachi",
+      type: "apartment", status: "ready", possession: 2024, priceFrom: 1.6, priceTo: 3.2, sizeFrom: 1100, sizeTo: 2000, beds: [2, 3],
+      yield: [5.5, 7], down: 35, months: 18, hue: 162,
+      tags: ["Near airport", "Ready to move", "Value"], amenities: ["Covered parking", "Security", "Lifts", "Play area"],
+      highlights: ["Ready apartments under 2 crore", "Easy access to Shahrah-e-Faisal offices"],
+      tradeoffs: ["Older finishes than new launches", "Road noise on front-facing units"],
+      fit: { family: 8, invest: 7, overseas: 6 },
+      review: { identity: "done", title: "done", approvals: "done", scope: "done", construction: "done", history: "done", terms: "done", risks: "progress" }
+    },
+    {
+      id: "falaknaz-presidency", name: "Falaknaz Presidency", builder: "falaknaz", zone: "city", location: "Shahrah-e-Faisal, Malir",
+      type: "apartment", status: "near", possession: 2027, priceFrom: 1.3, priceTo: 2.6, sizeFrom: 950, sizeTo: 1750, beds: [2, 3],
+      yield: [6, 7.5], down: 20, months: 36, hue: 156,
+      tags: ["Payment plan", "First home"], amenities: ["Community centre", "Gym", "Shops", "Backup power"],
+      highlights: ["Lowest entry price in this list", "36-month plan"],
+      tradeoffs: ["Possession ahead", "Check water supply arrangements"],
+      fit: { family: 8, invest: 8, overseas: 5 },
+      review: { identity: "done", title: "progress", approvals: "progress", scope: "progress", construction: "progress", history: "done", terms: "progress", risks: "open" }
+    },
+    {
+      id: "falaknaz-harmony", name: "Falaknaz Harmony", builder: "falaknaz", zone: "highway", location: "Scheme 33, Karachi",
+      type: "apartment", status: "construction", possession: 2028, priceFrom: 0.95, priceTo: 1.9, sizeFrom: 850, sizeTo: 1550, beds: [2, 3],
+      yield: [6, 8], down: 15, months: 48, hue: 145,
+      tags: ["Under 1 crore", "Long plan"], amenities: ["Park", "Mosque", "Security", "School site"],
+      highlights: ["Entry below 1 crore", "Small monthly installments"],
+      tradeoffs: ["Area still developing", "Longest wait to possession"],
+      fit: { family: 7, invest: 7, overseas: 4 },
+      review: { identity: "done", title: "progress", approvals: "open", scope: "open", construction: "progress", history: "done", terms: "progress", risks: "open" }
+    },
+    {
+      id: "bahria-heights", name: "Bahria Heights", builder: "bahria", zone: "highway", location: "Bahria Town Karachi, Superhighway",
+      type: "apartment", status: "ready", possession: 2025, priceFrom: 1.1, priceTo: 2.4, sizeFrom: 1000, sizeTo: 1900, beds: [2, 3],
+      yield: [4.5, 6], down: 30, months: 24, hue: 140,
+      tags: ["Township", "Ready to move", "Amenities"], amenities: ["Theme park access", "Hospital", "Schools", "Grand mosque", "Golf"],
+      highlights: ["Full township amenities", "Ready units in a secure community"],
+      tradeoffs: ["Far from Clifton and DHA", "Township rules and charges to review"],
+      fit: { family: 8, invest: 6, overseas: 7 },
+      review: { identity: "done", title: "progress", approvals: "progress", scope: "done", construction: "done", history: "done", terms: "progress", risks: "progress" }
+    }
+  ],
+
+  reviewItems: [
+    { key: "identity", label: "Developer identity", detail: "Company, ownership and authorised representatives" },
+    { key: "title", label: "Property rights", detail: "Title and selling authority reviewed by a lawyer" },
+    { key: "approvals", label: "Approvals", detail: "SBCA or relevant authority records matched" },
+    { key: "scope", label: "Approved scope", detail: "Units, floors, sizes match the approved plan" },
+    { key: "construction", label: "Construction", detail: "Dated site visit and progress evidence" },
+    { key: "history", label: "Delivery history", detail: "Past projects and completion timelines" },
+    { key: "terms", label: "Financial terms", detail: "Price schedule, charges, refunds, payee account" },
+    { key: "risks", label: "Risks", detail: "Open concerns and dispute disclosures" }
+  ]
+};
